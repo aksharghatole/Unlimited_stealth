@@ -66,6 +66,20 @@ soundToggle.addEventListener('click', () => {
 });
 
 const keys = {};
+const touchControls = document.getElementById('touch-controls');
+touchControls.querySelectorAll('[data-key]').forEach(button => {
+  const key = button.dataset.key;
+  const release = () => { keys[key] = false; };
+  button.addEventListener('pointerdown', event => {
+    event.preventDefault();
+    audio.init();
+    keys[key] = true;
+    button.setPointerCapture(event.pointerId);
+  });
+  button.addEventListener('pointerup', release);
+  button.addEventListener('pointercancel', release);
+  button.addEventListener('lostpointercapture', release);
+});
 let effects = {
   blur: 12,
   brightness: 0.9,
