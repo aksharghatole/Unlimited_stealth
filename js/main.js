@@ -31,6 +31,7 @@ let floor = 0;
 const inventory=new Inventory();
 const cellsEl=document.getElementById('hud-cells');
 const archiveEl=document.getElementById('hud-archive');
+const soundToggle=document.getElementById('sound-toggle');
 const journal=document.getElementById('journal');
 const journalEntries=document.getElementById('journal-entries');
 const journalClose=document.getElementById('journal-close');
@@ -58,6 +59,11 @@ function accent(kind){impact={kind,age:0};}
 const startButton = document.getElementById('start-game');
 const restartButton = document.getElementById('restart-game');
 restartButton.addEventListener('click', () => location.reload());
+soundToggle.addEventListener('click', () => {
+  const muted = audio.toggleMute();
+  soundToggle.textContent = muted ? 'SOUND OFF' : 'SOUND ON';
+  soundToggle.setAttribute('aria-pressed', String(muted));
+});
 
 const keys = {};
 let effects = {
