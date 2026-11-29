@@ -7,6 +7,7 @@ export class AudioEngine {
     this.heartbeatIntensity = 0.5;
     this.masterGain = null;
     this.enabled = false;
+    this.muted = false;
   }
 
   init() {
@@ -15,10 +16,16 @@ export class AudioEngine {
     if (!AudioContext) return;
     try { this.ctx = new AudioContext(); } catch { return; }
     this.masterGain = this.ctx.createGain();
-    this.masterGain.gain.value = 0.4;
+    this.masterGain.gain.value = this.muted ? 0 : 0.4;
     this.masterGain.connect(this.ctx.destination);
     this.enabled = true;
     this.startHeartbeat();
+  }
+
+  toggleMute() {
+    this.muted = !this.muted;
+    if (this.masterGain) this.masterGain.gain.value = this.muted ? 0 : 0.4;
+    return this.muted;
   }
 
   setHeartbeat(intensity) {
