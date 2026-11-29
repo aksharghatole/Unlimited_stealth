@@ -20,7 +20,7 @@ Six industrial palettes, procedural character sprites, smoothly following camera
 - Interact: E near the keycard desk or amber access card. Reach the unlocked exit or green elevator.
 - Restart using the button after escaping or being detected.
 
-Keyboard and mouse are currently required. Touch controls are future work. Patrols build suspicion, then chase, search the last known location, and return to their routes. Being caught ends the run. Sweeping cameras appear from sector two and summon guards when their alert fills. Break line of sight and use vents to evade pursuit.
+Keyboard and mouse work on desktop. On touchscreens, use the on-screen directional pad to move; keyboard shortcuts remain available for interactions and abilities. Patrols build suspicion, then chase, search the last known location, and return to their routes. Being caught ends the run. Sweeping cameras appear from sector two and summon guards when their alert fills. Break line of sight and use vents to evade pursuit.
 
 ## Equipment and evidence
 
