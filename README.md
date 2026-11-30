@@ -13,14 +13,14 @@ Six industrial palettes, procedural character sprites, smoothly following camera
 ## Controls
 
 - Begin protocol: click the start button.
-- Break restraints: move the mouse until the objective advances.
+- Break restraints: move the mouse, press Space repeatedly, or tap Break free five times.
 - Move: WASD or arrow keys; hold Shift to sprint.
 - Hide: hold C (or Ctrl). Crouch on teal vent grates to conceal yourself from distant patrols.
 - Distraction: Q emits a noise at your current position, drawing the nearest available guard within range. Move away immediately; 12-second recharge.
 - Interact: E near the keycard desk or amber access card. Reach the unlocked exit or green elevator.
 - Restart using the button after escaping or being detected.
 
-Keyboard and mouse work on desktop. On touchscreens, use the on-screen directional pad to move; keyboard shortcuts remain available for interactions and abilities. Patrols build suspicion, then chase, search the last known location, and return to their routes. Being caught ends the run. Sweeping cameras appear from sector two and summon guards when their alert fills. Break line of sight and use vents to evade pursuit.
+Keyboard and mouse work on desktop. Touchscreens have a directional pad, hold-to-hide and sprint, Use, Lure, Jam and Log buttons. Multiple fingers can hold movement and abilities together. The restraint sequence has a tap alternative; no keyboard or mouse is required. Landscape is recommended. Patrols build suspicion, then chase, search the last known location, and return to their routes. Being caught ends the run. Sweeping cameras appear from sector two and summon guards when their alert fills. Break line of sight and use vents to evade pursuit.
 
 ## Equipment and evidence
 

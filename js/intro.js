@@ -30,7 +30,7 @@ export const INTRO_SCRIPT = [
   {
     id: IntroState.RESTRAINTS,
     duration: null, // waits for player action
-    subtitle: 'One arm is still strapped down. Wiggle the mouse to loosen it.',
+    subtitle: 'One arm is still strapped down. Wiggle the mouse, tap Break free, or press Space repeatedly.',
     objective: 'Break free',
     effects: {
       blur: 8,
@@ -147,14 +147,18 @@ export class IntroDirector {
   if (this.lastMouse) {
     const dx = x - this.lastMouse.x;
     const dy = y - this.lastMouse.y;
-    this.mouseWiggle += Math.hypot(dx, dy);
+    this.registerStruggle(Math.hypot(dx, dy));
   }
   this.lastMouse = { x, y };
 
-  if (this.mouseWiggle >= step.effects.requiresMouseWiggle) {
-    this.advance();
-  }
 }
+
+  registerStruggle(amount){
+    const step=this.currentStep();
+    if(step?.id!==IntroState.RESTRAINTS||!Number.isFinite(amount)||amount<=0)return;
+    this.mouseWiggle+=amount;
+    if(this.mouseWiggle>=step.effects.requiresMouseWiggle)this.advance();
+  }
 
   // Called when player presses a key — for hide, keycard, etc.
   registerAction(action) {

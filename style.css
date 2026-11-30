@@ -183,3 +183,26 @@ canvas { image-rendering:auto; }
 .journal-inner article {border-top:1px solid #3b5055;padding:12px 0;}
 .journal-inner h3 {font-size:14px;color:#a2daf6;}
 #journal-open,#journal-close {cursor:pointer;font:inherit;color:#a2daf6;background:#172d34;border:1px solid #55797c;padding:8px;}
+
+#struggle-button {position:fixed;z-index:24;left:50%;top:62%;transform:translate(-50%,-50%);padding:14px 22px;font:inherit;color:#d5f4e5;background:#102b2c;border:1px solid #7eb8a5;cursor:pointer;}
+#touch-controls {display:none;}
+@media(any-pointer:coarse){
+ #touch-controls {position:fixed;left:0;right:0;bottom:0;z-index:25;display:flex;justify-content:space-between;align-items:end;gap:10px;padding:8px max(10px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));pointer-events:none;touch-action:none;}
+ .touch-dpad {display:grid;grid-template-columns:repeat(3,clamp(42px,11vw,56px));grid-template-rows:repeat(2,48px);gap:4px;}
+ .touch-abilities {display:grid;grid-template-columns:repeat(3,minmax(44px,1fr));gap:4px;max-width:50vw;}
+ #touch-actions {display:contents;}
+ #touch-controls button {pointer-events:auto;touch-action:none;min-height:44px;min-width:44px;padding:4px;color:#d5f4e5;background:#102b2cf2;border:1px solid #7eb8a5;border-radius:6px;font:600 12px monospace;}
+ #touch-controls button.held,#touch-controls button:active {background:#456b60;border-color:#d5f4e5;}
+ #touch-controls button:disabled {opacity:.45;}
+ #touch-controls button[data-key="w"]{grid-column:2;grid-row:1;}
+ #touch-controls button[data-key="a"]{grid-column:1;grid-row:2;}
+ #touch-controls button[data-key="s"]{grid-column:2;grid-row:2;}
+ #touch-controls button[data-key="d"]{grid-column:3;grid-row:2;}
+ #subtitle-box {bottom:calc(120px + env(safe-area-inset-bottom));width:90%;}
+ #hud {grid-template-columns:repeat(3,minmax(45px,1fr));max-width:56%;gap:3px;}
+ .hud-item {padding:4px;letter-spacing:0;font-size:8px;}
+ .hud-item span {font-size:10px;margin-top:2px;}
+ #objective-box {max-width:40%;}
+ @media(orientation:portrait){canvas{width:100vw;height:auto;max-height:65vh;} }
+ @media(orientation:landscape) and (max-height:450px){#subtitle-box{bottom:12px;width:42%;} #subtitle-text{padding:5px 8px;font-size:10px;} #hud{grid-template-columns:repeat(5,minmax(42px,1fr));} .touch-dpad{grid-template-rows:repeat(2,44px);}}
+}
