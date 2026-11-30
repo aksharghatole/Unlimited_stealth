@@ -31,15 +31,28 @@
     <button id="sound-toggle" class="hud-item" type="button" aria-pressed="false">SOUND ON</button>
   </div>
 
-  <nav id="touch-controls" aria-label="Movement controls">
+  <nav id="touch-controls" aria-label="Touch gameplay controls" hidden>
+    <div class="touch-dpad">
     <button type="button" data-key="w" aria-label="Move up">▲</button>
     <button type="button" data-key="a" aria-label="Move left">◀</button>
     <button type="button" data-key="s" aria-label="Move down">▼</button>
     <button type="button" data-key="d" aria-label="Move right">▶</button>
+    </div>
+    <div class="touch-abilities">
+      <button type="button" data-key="c">Hide</button>
+      <button type="button" data-key="shift">Run</button>
+      <button type="button" data-action="e">Use</button>
+      <div id="touch-actions" hidden>
+        <button type="button" data-action="q" id="touch-lure">Lure</button>
+        <button type="button" data-action="f" id="touch-jam">Jam</button>
+        <button type="button" data-action="j">Log</button>
+      </div>
+    </div>
   </nav>
+  <button type="button" id="struggle-button" hidden>Break free</button>
 
   <div id="game-actions">
-    <div id="title-panel"><p class="eyebrow">FACILITY  //  CLASSIFIED</p><h1>UMBRA<span>PROTOCOL ZERO</span></h1><p>Wake up. Stay unseen. Reach the surface.</p><p class="keys-hint">WASD / ARROWS · C HIDE · E INTERACT · Q LURE</p></div>
+    <div id="title-panel"><p class="eyebrow">FACILITY  //  CLASSIFIED</p><h1>UMBRA<span>PROTOCOL ZERO</span></h1><p>Wake up. Stay unseen. Reach the surface.</p><p class="keys-hint">WASD / ARROWS · C HIDE · E INTERACT · Q LURE · TOUCH CONTROLS</p></div>
     <button id="start-game">Begin protocol</button>
     <button id="restart-game" hidden>Restart protocol</button>
   </div>

@@ -9,6 +9,7 @@ import { render } from './render.js';
 import { Facility, FLOOR_COUNT } from './facility.js';
 import { Guard, SecurityCamera, isHidden, lureNearest } from './security.js';
 import { Inventory, nearbyItem, MAX_CHARGES } from './inventory.js';
+import { TouchInput, bindHeldButton } from './touch.js';
 
 // --- Setup ---
 const canvas = document.getElementById('game');
@@ -66,20 +67,38 @@ soundToggle.addEventListener('click', () => {
 });
 
 const keys = {};
-const touchControls = document.getElementById('touch-controls');
-touchControls.querySelectorAll('[data-key]').forEach(button => {
-  const key = button.dataset.key;
-  const release = () => { keys[key] = false; };
-  button.addEventListener('pointerdown', event => {
-    event.preventDefault();
-    audio.init();
-    keys[key] = true;
-    button.setPointerCapture(event.pointerId);
-  });
-  button.addEventListener('pointerup', release);
-  button.addEventListener('pointercancel', release);
-  button.addEventListener('lostpointercapture', release);
+const touchControls=document.getElementById('touch-controls');
+const touchInput=new TouchInput();
+const struggleButton=document.getElementById('struggle-button');
+const touchActions=document.getElementById('touch-actions');
+const touchLure=document.getElementById('touch-lure');
+const touchJam=document.getElementById('touch-jam');
+const heldButtons=touchControls.querySelectorAll('[data-key]');
+heldButtons.forEach(button=>bindHeldButton(button,touchInput,()=>audio.init()));
+function clearInput(){
+  for(const key of Object.keys(keys))keys[key]=false;
+  touchInput.clear();
+  heldButtons.forEach(button=>button.classList.remove('held'));
+}
+function updateTouchControls(){
+  const step=director.currentStep()?.id;
+  const active=!ended&&!journalOpen&&player.canMove;
+  touchControls.hidden=!active;
+  touchActions.hidden=!floor;
+  struggleButton.hidden=ended||journalOpen||step!==IntroState.RESTRAINTS;
+  if(!active)clearInput();
+}
+struggleButton.addEventListener('click',()=>{
+  if(ended||journalOpen)return;
+  audio.init();
+  director.registerStruggle(60);
+  if(director.currentStep()?.id===IntroState.RESTRAINTS){
+    struggleButton.textContent='Break free '+Math.min(100,Math.round(director.mouseWiggle/3))+'%';
+  }
 });
+touchControls.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>{
+  audio.init();performAction(button.dataset.action);
+}));
 let effects = {
   blur: 12,
   brightness: 0.9,
@@ -94,7 +113,8 @@ function showJournal(open){
     journalReturnFocus=active&&active!==document.body?active:journalOpenButton;
   }
   journalOpen=open;journal.hidden=!open;
-  for(const key of Object.keys(keys))keys[key]=false;
+  clearInput();
+  updateTouchControls();
   if(open){
     journalEntries.replaceChildren();
     if(!inventory.records.size)journalEntries.textContent='No recovered records. Find blue archive terminals and press E.';
@@ -125,8 +145,14 @@ document.addEventListener('keydown', e => {
 
   if (['arrowup', 'arrowdown', 'arrowleft', 'arrowright', ' '].includes(k)) e.preventDefault();
   if(e.repeat)return;
+  performAction(k);
+});
+function performAction(k){
   if(floor && (k==='j'||(k==='escape'&&journalOpen))){showJournal(!journalOpen);return;}
   if(journalOpen||ended)return;
+  if(k===' '&&director.currentStep()?.id===IntroState.RESTRAINTS){
+    director.registerStruggle(60);return;
+  }
   if(floor && k==='f'){
     const count=inventory.jam(player,cameras,lab);
     subtitleEl.textContent=count?'SIGNAL JAMMED — cameras offline for 8 seconds.':inventory.charges?'No active camera in range.':'No jammer cells remaining.';
@@ -173,13 +199,14 @@ document.addEventListener('keydown', e => {
 
   // Escape key — close
   if (k === 'escape') { /* pause menu later */ }
-});
+}
 
 document.addEventListener('keyup', e => {
   keys[e.key.toLowerCase()] = false;
 });
 
-window.addEventListener('blur', () => { for (const key of Object.keys(keys)) keys[key] = false; });
+window.addEventListener('blur',clearInput);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)clearInput();});
 let lastMouse = null;
 document.addEventListener('mousemove', e => {
   if (director.currentStep()?.id === IntroState.RESTRAINTS) {
@@ -217,6 +244,8 @@ director.on('onStep', ({ started, step, completed }) => {
       player.x = (FREE_TILE.x + 0.5) * lab.tileSize;
       player.y = (FREE_TILE.y + 0.5) * lab.tileSize;
     }
+
+    updateTouchControls();
 
     // Spawn scientist at the right beat
     if (step.effects.spawnScientist && !scientist) {
@@ -260,6 +289,7 @@ function endGame(success) {
   subtitleEl.textContent = success ? inventory.ending() : 'SUBJECT DETECTED — the facility is on lockdown.';
   subtitleBox.style.opacity = 1;
   objectiveEl.textContent = success ? 'Facility escaped · '+inventory.records.size+'/5 records' : 'Try again';
+  updateTouchControls();
   restartButton.hidden = false;
   restartButton.focus();
 }
@@ -288,6 +318,7 @@ function enterFloor(number) {
   objectiveBox.style.opacity = 1;
   subtitleEl.textContent = 'SECTOR ' + String(floor).padStart(2,'0') + ' — E: collect. F: jam cameras. J: archive. C: hide.';
   subtitleBox.style.opacity = 1;
+  clearInput();updateTouchControls();
 }
 director.on('onComplete', () => enterFloor(1));
 
@@ -311,7 +342,7 @@ function loop(now) {
   if (!ended) director.update(dt);
 
   // Update player
-  player.update(dt, keys, lab);
+  player.update(dt, touchInput.snapshot(keys), lab);
 
   if (scientist && !ended) {
     scientist.update(dt);
@@ -374,6 +405,10 @@ function loop(now) {
   shadowEl.textContent = Math.round(player.shadow) + '%';
   cellsEl.textContent=floor?inventory.charges+'/'+MAX_CHARGES:'—';
   archiveEl.textContent=floor?inventory.records.size+'/5':'—';
+  touchLure.disabled=lureCooldown>0;
+  touchLure.textContent=lureCooldown>0?'Lure '+Math.ceil(lureCooldown)+'s':'Lure';
+  touchJam.disabled=inventory.charges<=0;
+  touchJam.textContent='Jam '+inventory.charges;
 
   // Render
   render(ctx, {
