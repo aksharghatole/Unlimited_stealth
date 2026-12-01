@@ -49,3 +49,19 @@ test('patrol paths never cross solid tiles, including the locked elevator',()=>{
     }
   }
 });
+
+test('powered maintenance bypass opens a reachable alternate exit route across seeds',()=>{
+  for(let seed=0;seed<100;seed++) for(const floor of [3,5]){
+    const lab=new Facility(seed,floor);
+    assert.ok(lab.bypass);
+    for(const relay of lab.relays) assert.equal(lab.interact(center(relay)).ok,true);
+    const result=lab.interact(center(lab.bypass));
+    assert.equal(result?.ok,true,`bypass interaction seed=${seed} floor=${floor}`);
+    assert.equal(lab.route,'bypass');
+    assert.equal(lab.exitOpen,true);
+    assert.ok(lab.reachable().has(key(lab.exit)));
+    assert.equal(lab.reachedExit(center(lab.exit)),true);
+    assert.equal(lab.bypass.active,true);
+    assert.ok(lab.reachable().has(key(lab.bypass.gate)));
+  }
+});
