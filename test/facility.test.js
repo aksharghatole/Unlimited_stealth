@@ -65,3 +65,17 @@ test('powered maintenance bypass opens a reachable alternate exit route across s
     assert.ok(lab.reachable().has(key(lab.bypass.gate)));
   }
 });
+
+
+test('maintenance bypass stays locked until every relay is powered',()=>{
+  for(let seed=0;seed<100;seed++) for(const floor of [3,5]){
+    const lab=new Facility(seed,floor);
+    assert.ok(lab.bypass);
+    const result=lab.interact(center(lab.bypass));
+    assert.equal(result?.ok,false,`bypass must require power seed=${seed} floor=${floor}`);
+    assert.match(result?.message??'',/restore all power relays/i);
+    assert.equal(lab.bypass.active,false);
+    assert.equal(lab.route,null);
+    assert.equal(lab.exitOpen,false);
+  }
+});
