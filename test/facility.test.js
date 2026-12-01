@@ -17,6 +17,7 @@ test('every generated sector is connected, has a reachable card and unlockable e
     assert.equal(p._collides(p.x,p.y,lab),false);
     assert.equal(lab.collect(p),false);
     assert.equal(lab.reachedExit(center(lab.exit)),false);
+    for(const r of lab.relays)assert.ok(lab.interact(center(r)).ok);
     assert.equal(lab.collect(center(lab.card)),true);
     assert.equal(lab.collect(center(lab.card)),false);
     assert.ok(lab.reachable().has(key(lab.exit)));

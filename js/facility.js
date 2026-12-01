@@ -1,5 +1,7 @@
 // Seeded facility sectors: connected rooms, randomized doors and local patrols.
 import { Lab, TileType } from './lab.js';
+import { clearSight } from './security.js';
+import { sectorSpec, objectiveHint } from './objectives.js';
 export const FLOOR_COUNT = 5;
 export function randomFromSeed(seed) {
   let state = seed >>> 0;
@@ -88,22 +90,96 @@ export class Facility extends Lab {
       {type:'archive',id:String(floor).padStart(2,'0'),x:archiveRoom.x+3,y:archiveRoom.y+1,collected:false},
       {type:'cell',x:supplyRoom.x+1,y:supplyRoom.y+1,collected:false}
     ];
+    this.spec=sectorSpec(floor);
+    this.route=null;
+    this.relays=[];
+    const relayRooms=rooms.filter(r=>r.id!==start&&r.id!==cardRoom.id&&r.id!==exitRoom.id);
+    for(let i=0;i<this.spec.relays;i++){
+      const r=relayRooms.splice(Math.floor(rng()*relayRooms.length),1)[0];
+      this.relays.push({x:r.x+3,y:r.y+3,active:false});
+    }
+    this.bypass=null;
+    if(this.spec.bypass){
+      // Choose an unconnected adjacent pair: opening a real wall tile creates a new shortcut.
+      const candidates=edges.filter(([a,b])=>!graph[a].includes(b))
+        .sort(([a,b],[c,d])=>Math.min(distance[a],distance[b])-Math.min(distance[c],distance[d]));
+      const [a,b]=candidates[0];
+      const p=rooms[a],q=rooms[b];
+      const near=distance[a]<=distance[b]?p:q;
+      const gate=p.row===q.row?{x:p.x+5,y:p.y+2}:{x:p.x+2,y:p.y+5};
+      this.bypass={x:near.x+2,y:near.y+3,gate,active:false};
+      this.map[gate.y][gate.x]=TileType.DOOR_LOCKED;
+    }
+    if(!this.validateObjectives())throw new Error('Invalid objective layout: '+this.seed+'/'+floor);
   }
-  collect(player) {
-    if(this.keycardTaken || this.distanceTo(player,this.card)>55) return false;
-    this.keycardTaken=true; this.openExit(); return true;
+  get powered(){return this.relays.every(r=>r.active);}
+  get hint(){return objectiveHint(this);}
+  objectiveTargets(){
+    return [
+      ...this.relays.filter(r=>!r.active).map(r=>({...r,type:'relay',ref:r})),
+      ...(!this.exitOpen?[{...this.card,type:'card',ref:this.card}]:[]),
+      ...(this.bypass&&!this.bypass.active?[{...this.bypass,type:'bypass',ref:this.bypass}]:[])
+    ];
+  }
+  canUse(player,target,range=55){
+    return this.distanceTo(player,target)<=range&&clearSight(this,player,{x:(target.x+.5)*this.tileSize,y:(target.y+.5)*this.tileSize});
+  }
+  // Only the elevator opens here; the maintenance gate is independently controlled.
+  openExit(){
+    this.exitOpen=true;
+    this.map[this.exit.y][this.exit.x]=TileType.DOOR_OPEN;
+  }
+  collect(player){
+    if(this.exitOpen||!this.powered||!this.canUse(player,this.card))return false;
+    this.keycardTaken=true;this.route='card';this.openExit();return true;
+  }
+  interact(player){
+    const target=this.objectiveTargets().filter(t=>this.canUse(player,t))
+      .sort((a,b)=>this.distanceTo(player,a)-this.distanceTo(player,b))[0];
+    if(!target)return null;
+    if(target.type==='relay'){
+      target.ref.active=true;
+      return {ok:true,message:this.powered?'POWER RESTORED — authorize elevator access.':'POWER FEED RESTORED — locate the remaining relay.'};
+    }
+    if(!this.powered)return {ok:false,message:'NO POWER — restore all power relays first.'};
+    if(target.type==='card'){
+      this.collect(player);
+      return {ok:true,message:'ACCESS GRANTED — elevator unlocked.'};
+    }
+    target.ref.active=true;
+    const g=target.ref.gate;
+    this.map[g.y][g.x]=TileType.DOOR_OPEN;
+    if(!this.exitOpen){this.route='bypass';this.openExit();}
+    return {ok:true,noisy:true,message:'BYPASS OPEN — maintenance passage unlocked. Security alerted.'};
+  }
+  // Validate the reachable interaction sequence against hypothetical door states.
+  // This checks geometry and prerequisites, not enemy timing or fairness.
+  validateObjectives(){
+    const closed=this.reachable();
+    const has=(set,p)=>set.has(key(p));
+    if(!this.relays.every(r=>has(closed,r))||!has(closed,this.card)||!this.items.every(i=>has(closed,i)))return false;
+    if(has(closed,this.exit))return false;
+    const authorized=this.reachable(this.spawn,{exit:true});
+    if(!has(authorized,this.exit))return false;
+    if(this.bypass){
+      if(!has(closed,this.bypass)||has(closed,this.bypass.gate))return false;
+      const alternate=this.reachable(this.spawn,{exit:true,bypass:true});
+      if(!has(alternate,this.exit)||!has(alternate,this.bypass.gate))return false;
+    }
+    return true;
   }
   distanceTo(player,tile) {
     return Math.hypot(player.x-(tile.x+.5)*this.tileSize,player.y-(tile.y+.5)*this.tileSize);
   }
   reachedExit(player) { return this.exitOpen && this.distanceTo(player,this.exit)<22; }
   // Reachability utility for generation regression tests.
-  reachable(from=this.spawn) {
+  reachable(from=this.spawn,doors={}) {
     const seen=new Set([key(from)]),queue=[from];
     for(let i=0;i<queue.length;i++){
       const {x,y}=queue[i];
       for(const p of [{x:x+1,y},{x:x-1,y},{x,y:y+1},{x,y:y-1}]){
-        if(!seen.has(key(p))&&!this.isWall(p.x,p.y)){seen.add(key(p));queue.push(p);}
+        const hypothetical=(doors.exit&&key(p)===key(this.exit))||(doors.bypass&&this.bypass&&key(p)===key(this.bypass.gate));
+        if(!seen.has(key(p))&&(hypothetical||!this.isWall(p.x,p.y))){seen.add(key(p));queue.push(p);}
       }
     }
     return seen;
