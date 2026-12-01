@@ -26,6 +26,16 @@ Keyboard and mouse work on desktop. Touchscreens have a directional pad, hold-to
 
 Press E near green cells or blue archive terminals. Carry up to three jammer cells; F consumes one only if an active camera is within 190 pixels and unobstructed. Affected cameras go offline for eight seconds. J opens a paused archive with recovered records. Collect at least four of five optional records for the Transmission ending; escaping without enough evidence produces the Fugitive ending. Equipment and records carry between sectors, not between runs.
 
+## Sector objectives
+
+1. Admissions — access card.
+2. Power distribution — restore one relay, then find a card.
+3. Containment — choose the quiet card route or a noisy maintenance bypass.
+4. Research grid — restore two relays, then find a card.
+5. Surface control — restore power, then choose card or bypass.
+
+Use E (or the touchscreen Use button) near marked terminals. Maintenance controls open a real shortcut through a previously sealed wall, unlock elevator access without a card, and send the nearest available guard to investigate. The bypass is free; optional jammer cells and archives never gate progression. A quiet card unlock leaves the maintenance gate sealed unless you later activate the bypass. The generator validates prerequisite and door-state reachability; automated geometry tests do not establish stealth fairness or real-device playability.
+
 ## Tests
 
 Run `node --test` using Node.js 20 or later. No npm dependencies are required.

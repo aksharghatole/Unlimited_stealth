@@ -169,11 +169,17 @@ function performAction(k){
     return;
   }
   if (floor && k === 'e') {
-    if (lab.collect(player)) {
-      audio.playBeep(1400, 0.08, 0.2);
-      accent('access');
-      objectiveEl.textContent = 'Reach the green elevator';
-      subtitleEl.textContent = 'Access granted. Keep moving.';
+    const result=lab.interact(player);
+    if(result){
+      subtitleEl.textContent=result.message;
+      objectiveEl.textContent=lab.hint;
+      if(result.ok){audio.playBeep(1400,.08,.2);accent('access');}
+      if(result.noisy){
+        const point={x:player.x,y:player.y};
+        lureNearest(guards,point,lab,Infinity);
+        lurePulse={...point,time:1.2};
+        accent('danger');
+      }
     }else{
       const item=nearbyItem(lab.items,player,lab);
       if(item?.type==='cell')subtitleEl.textContent=inventory.collectCell(item)?'Jammer cell recovered.':'Cell capacity reached.';
@@ -314,9 +320,9 @@ function enterFloor(number) {
   effects = { blur: 0, brightness: 0.1, heartbeat: 0.5, vignette: 0.25, canMove: true };
   applyEffects();
   floorEl.textContent = floor + '/' + FLOOR_COUNT;
-  objectiveEl.textContent = 'Find the amber keycard [E]';
+  objectiveEl.textContent = lab.hint;
   objectiveBox.style.opacity = 1;
-  subtitleEl.textContent = 'SECTOR ' + String(floor).padStart(2,'0') + ' — E: collect. F: jam cameras. J: archive. C: hide.';
+  subtitleEl.textContent = 'SECTOR ' + String(floor).padStart(2,'0') + ' / '+lab.spec.name.toUpperCase()+' — '+lab.spec.brief;
   subtitleBox.style.opacity = 1;
   clearInput();updateTouchControls();
 }

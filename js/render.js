@@ -112,7 +112,7 @@ export function render(ctx,state){
     if(a.disabledFor)label(ctx,'OFFLINE '+Math.ceil(a.disabledFor)+'s',x,y-14,'#9dddc9');
   }
   if(state.lurePulse){const a=state.lurePulse;ctx.strokeStyle='rgba(117,223,203,'+Math.max(0,a.time/1.2)+')';ctx.lineWidth=2;ctx.beginPath();ctx.arc(a.x-camX,a.y-camY,12+(1.2-a.time)*120,0,Math.PI*2);ctx.stroke();}
-  const objectiveCard=lab.card||(!lab.keycardTaken&&state.introStep==='KEYCARD'?{x:8,y:12}:null);
+  const objectiveCard=!lab.exitOpen&&(lab.card||(!lab.keycardTaken&&state.introStep==='KEYCARD'?{x:8,y:12}:null));
   const objectiveExit=lab.exit||(lab.exitOpen?{x:14,y:14}:null);
   if(objectiveCard&&!lab.keycardTaken){
     const x=(objectiveCard.x+.5)*ts,y=(objectiveCard.y+.5)*ts;
@@ -130,6 +130,20 @@ export function render(ctx,state){
       glow(ctx,sx,sy,34,lab.exitOpen?'rgba(80,255,160,.18)':'rgba(255,80,65,.13)');
       label(ctx,lab.exitOpen?'EXIT':'LOCKED',sx,sy-24,col);
     }
+  }
+  for(const target of lab.objectiveTargets?.()||[]){
+    if(target.type==='card')continue;
+    const x=(target.x+.5)*ts,y=(target.y+.5)*ts;
+    if(Math.hypot(x-player.x,y-player.y)>230)continue;
+    const sx=x-camX,sy=y-camY,relay=target.type==='relay',col=relay?'#b9d5ff':'#e4ae77';
+    glow(ctx,sx,sy,28,relay?'rgba(110,160,255,.20)':'rgba(255,158,70,.20)');
+    rect(ctx,sx-11,sy-9,22,18,'#15242b');rect(ctx,sx-8,sy-6,16,12,'#35464c');
+    rect(ctx,sx-6,sy-4,12,4,col);rect(ctx,sx-6,sy+2,4,3,col);
+    label(ctx,relay?'POWER RELAY [E]':'BYPASS [E]',sx,sy-16,col);
+  }
+  if(lab.bypass){
+    const g=lab.bypass.gate,x=(g.x+.5)*ts,y=(g.y+.5)*ts;
+    if(Math.hypot(x-player.x,y-player.y)<200)label(ctx,lab.bypass.active?'MAINTENANCE OPEN':'MAINTENANCE LOCKED',x-camX,y-camY-24,'#e4ae77');
   }
   for(const item of lab.items||[]){
     if(item.collected)continue;

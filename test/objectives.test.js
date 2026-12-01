@@ -1,0 +1,49 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { Facility,FLOOR_COUNT } from '../js/facility.js';
+import { clearSight,findRoute } from '../js/security.js';
+import { Inventory } from '../js/inventory.js';
+import { Player } from '../js/player.js';
+const center=p=>({x:(p.x+.5)*40,y:(p.y+.5)*40});
+const key=p=>p.x+','+p.y;
+test('500 seeded sectors validate and complete using the quiet route without resources',()=>{
+ for(let seed=0;seed<100;seed++)for(let floor=1;floor<=FLOOR_COUNT;floor++){
+  const f=new Facility(seed,floor),fresh=new Facility(seed,floor),inv=new Inventory();
+  assert.ok(f.validateObjectives());assert.deepEqual(f.map,fresh.map);
+  assert.equal(f.collect(center(f.spawn)),false);
+  if(f.relays.length){
+   assert.equal(f.interact(center(f.card)).ok,false);
+   if(f.bypass)assert.equal(f.interact(center(f.bypass)).ok,false);
+   assert.equal(f.exitOpen,false);
+  }
+  for(const r of f.relays){assert.ok(f.interact(center(r)).ok);assert.equal(f.exitOpen,false);}
+  assert.ok(f.interact(center(f.card)).ok);assert.equal(f.route,'card');
+  assert.ok(f.reachedExit(center(f.exit)));assert.equal(inv.charges,1);
+  if(f.bypass)assert.ok(f.isWall(f.bypass.gate.x,f.bypass.gate.y));
+  for(const i of f.items)assert.ok(f.reachable().has(key(i)));
+  assert.equal(fresh.exitOpen,false);assert.ok(fresh.relays.every(r=>!r.active));
+ }
+});
+test('both bypass sectors open a real shortcut, without spending a jammer cell',()=>{
+ for(let seed=0;seed<100;seed++)for(const floor of [3,5]){
+  const f=new Facility(seed,floor),g=f.bypass.gate,inv=new Inventory();
+  const horizontal=f.isWall(g.x,g.y-1)&&f.isWall(g.x,g.y+1);
+  const a=horizontal?{x:g.x-1,y:g.y}:{x:g.x,y:g.y-1};
+  const b=horizontal?{x:g.x+1,y:g.y}:{x:g.x,y:g.y+1};
+  const p=new Player(center(g).x,center(g).y);
+  assert.ok(p._collides(p.x,p.y,f));assert.equal(clearSight(f,center(a),center(b)),false);
+  const before=findRoute(f,a,b).length;assert.ok(before>3);
+  for(const r of f.relays)assert.ok(f.interact(center(r)).ok);
+  const result=f.interact(center(f.bypass));assert.ok(result.ok&&result.noisy);
+  assert.equal(f.route,'bypass');assert.equal(f.keycardTaken,false);assert.equal(inv.charges,1);
+  assert.equal(p._collides(p.x,p.y,f),false);assert.ok(clearSight(f,center(a),center(b)));
+  assert.equal(findRoute(f,a,b).length,3);assert.ok(f.reachedExit(center(f.exit)));
+ }
+});
+test('research grid requires both feeds, no remote interaction, and no duplicate unlock',()=>{
+ const f=new Facility(40,4);
+ assert.equal(f.relays.length,2);assert.equal(f.interact(center(f.spawn)),null);
+ assert.ok(f.interact(center(f.relays[0])).ok);assert.equal(f.collect(center(f.card)),false);
+ assert.ok(f.interact(center(f.relays[1])).ok);assert.ok(f.collect(center(f.card)));
+ assert.equal(f.collect(center(f.card)),false);
+});
