@@ -41,10 +41,32 @@ export function sees(observer,player,lab,range=220,halfAngle=.6) {
   if(dist>25 && Math.cos(Math.atan2(dy,dx)-observer.heading)<Math.cos(halfAngle)) return false;
   return clearSight(lab,observer,player);
 }
+// Enemy roles deliberately trade one strength for another.
+export const GUARD_PROFILES=Object.freeze({
+  patrol:Object.freeze({range:220,angle:.6,speed:1,suspicion:1,memory:2.5,chase:1.55,search:2,hearing:0}),
+  scout:Object.freeze({range:260,angle:.85,speed:.90,suspicion:.8,memory:2,chase:1.35,search:1.5,hearing:0}),
+  tracker:Object.freeze({range:175,angle:.5,speed:1.1,suspicion:1,memory:4,chase:1.6,search:3,hearing:160})
+});
+export function guardRole(floor,index){
+  if(floor>=3&&index===1)return 'tracker';
+  if(floor>=2&&index===0)return 'scout';
+  if(floor>=5&&index===3)return 'tracker';
+  return 'patrol';
+}
+export function hearsSprint(guard,player,lab){
+  const range=guard.profile.hearing;
+  if(!range||!player.sprinting||!player.moving||player.crouching)return false;
+  if(Math.hypot(guard.x-player.x,guard.y-player.y)>range)return false;
+  const route=findRoute(lab,tile(guard,lab),tile(player,lab));
+  return route.length>0&&(route.length-1)*lab.tileSize<=range;
+}
 export class Guard extends Scientist {
-  constructor(path,floor) {
+  constructor(path,floor,role='patrol') {
     super(path);
-    this.isGuard=true;this.speed=50+floor*5;
+    this.role=Object.hasOwn(GUARD_PROFILES,role)?role:'patrol';
+    this.profile=GUARD_PROFILES[this.role];
+    this.isGuard=true;this.speed=(50+floor*5)*this.profile.speed;
+    this.hearingCooldown=0;
     this.suspicion=0;this.memory=0;this.goal=null;this.waypoint=null;this.searchTime=0;
   }
   investigate(point,lab) {
@@ -72,20 +94,24 @@ export class Guard extends Scientist {
     return false;
   }
   tick(dt,player,lab) {
-    const visible=sees(this,player,lab);
-    this.suspicion=clamp(this.suspicion+(visible?dt*(player.crouching?.65:1.25):-dt*.55));
+    this.hearingCooldown=Math.max(0,this.hearingCooldown-dt);
+    const visible=sees(this,player,lab,this.profile.range,this.profile.angle);
+    if(!visible&&this.state!=='CHASE'&&this.hearingCooldown===0&&hearsSprint(this,player,lab)){
+      this.investigate(player,lab);this.hearingCooldown=2;
+    }
+    this.suspicion=clamp(this.suspicion+(visible?dt*(player.crouching?.65:1.25)*this.profile.suspicion:-dt*.55));
     if(visible && (this.suspicion>=1||this.state==='CHASE')){
-      this.state='CHASE';this.goal=tile(player,lab);this.memory=2.5;
+      this.state='CHASE';this.goal=tile(player,lab);this.memory=this.profile.memory;
     }else if(this.state==='CHASE'){
       this.memory-=dt;
-      if(this.memory<=0){this.state='SEARCH';this.searchTime=2;}
+      if(this.memory<=0){this.state='SEARCH';this.searchTime=this.profile.search;}
     }
     if(this.state==='PATROL'){
       // Stop and look at a suspicious subject rather than walking away.
       if(visible && this.suspicion>.25) this.heading=Math.atan2(player.y-this.y,player.x-this.x);
       else super.update(dt);
     }else if(this.state==='CHASE'){
-      this.moveToGoal(dt,lab,this.speed*1.55);
+      this.moveToGoal(dt,lab,this.speed*this.profile.chase);
     }else if(this.state==='SEARCH'){
       if(this.moveToGoal(dt,lab,this.speed)){
         this.heading+=dt*1.7;this.searchTime-=dt;

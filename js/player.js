@@ -13,6 +13,7 @@ export class Player {
     this.runSpeed = 160;
     this.crouchSpeed = 45;
     this.crouching = false;
+    this.sprinting = false;
     this.moving = false;
     this.vis = 0;           // 0-100 visibility meter
     this.shadow = 100;      // 0-100 shadow meter
@@ -20,7 +21,7 @@ export class Player {
   }
 
   update(dt, keys, lab) {
-    if (!this.canMove) { this.moving = false; this.crouching = false; return; }
+    if (!this.canMove) { this.moving = false; this.crouching = false; this.sprinting=false; return; }
 
     let dx = 0, dy = 0;
     if (keys['w'] || keys['arrowup']) dy -= 1;
@@ -54,6 +55,7 @@ export class Player {
     const checkY2 = ny;
     if (!this._collides(checkX2, checkY2, lab)) this.y = ny;
     this.moving = this.x !== oldX || this.y !== oldY;
+    this.sprinting=this.moving&&!this.crouching&&!!keys['shift'];
     if(this.moving){
       this.heading=Math.atan2(this.y-oldY,this.x-oldX);
       this.stride+=Math.hypot(this.x-oldX,this.y-oldY)*.15;

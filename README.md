@@ -36,6 +36,14 @@ Press E near green cells or blue archive terminals. Carry up to three jammer cel
 
 Use E (or the touchscreen Use button) near marked terminals. Maintenance controls open a real shortcut through a previously sealed wall, unlock elevator access without a card, and send the nearest available guard to investigate. The bypass is free; optional jammer cells and archives never gate progression. A quiet card unlock leaves the maintenance gate sealed unless you later activate the bypass. The generator validates prerequisite and door-state reachability; automated geometry tests do not establish stealth fairness or real-device playability.
 
+## Security roles
+
+- Patrol: balanced security guard, present from sector one.
+- Scout (blue marker): from sector two; wider, longer vision, but slower movement and suspicion buildup.
+- Tracker (violet marker): from sector three; shorter vision, faster pursuit and longer search memory. Actual sprint movement can draw a tracker to investigate within a short walkable route. Walking or crouching avoids this sprint-specific noise; walls and sealed gates restrict hearing routes.
+
+The same seed and sector retain the same role placement. All roles use existing collision, concealment, lure and pursuit rules. Vision beams use each role's real range and angle. The roster preserves the existing guard counts; difficulty and physical-device performance still require playtesting.
+
 ## Tests
 
 Run `node --test` using Node.js 20 or later. No npm dependencies are required.
