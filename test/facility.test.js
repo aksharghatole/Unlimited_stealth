@@ -8,7 +8,7 @@ const key = p => p.x+','+p.y;
 const center = p => ({x:(p.x+.5)*40,y:(p.y+.5)*40});
 
 test('every generated sector is connected, has a reachable card and unlockable exit', () => {
-  for(let seed=0;seed<100;seed++) for(let floor=1;floor<=FLOOR_COUNT;floor++){
+  for(let seed=0;seed<500;seed++) for(let floor=1;floor<=FLOOR_COUNT;floor++){
     const lab=new Facility(seed,floor);
     const seen=lab.reachable();
     assert.ok(seen.has(key(lab.card)));
@@ -51,7 +51,7 @@ test('patrol paths never cross solid tiles, including the locked elevator',()=>{
 });
 
 test('powered maintenance bypass opens a reachable alternate exit route across seeds',()=>{
-  for(let seed=0;seed<100;seed++) for(const floor of [3,5]){
+  for(let seed=0;seed<500;seed++) for(const floor of [3,5]){
     const lab=new Facility(seed,floor);
     assert.ok(lab.bypass);
     for(const relay of lab.relays) assert.equal(lab.interact(center(relay)).ok,true);
@@ -68,7 +68,7 @@ test('powered maintenance bypass opens a reachable alternate exit route across s
 
 
 test('powered bypass rejects early use; unpowered containment allows immediate use',()=>{
-  for(let seed=0;seed<100;seed++) for(const floor of [3,5]){
+  for(let seed=0;seed<500;seed++) for(const floor of [3,5]){
     const lab=new Facility(seed,floor);
     assert.ok(lab.bypass);
     assert.equal(lab.relays.length,floor===5?1:0);
