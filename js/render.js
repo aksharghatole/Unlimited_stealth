@@ -95,9 +95,14 @@ export function render(ctx,state){
   for(const a of actors){
     if(Math.hypot(a.x-player.x,a.y-player.y)>330)continue;
     const chase=a.state==='CHASE';
-    beam(ctx,lab,a,220,.6,offset,chase?'rgba(255,90,65,.40)':'rgba(255,205,126,.24)');
+    beam(ctx,lab,a,a.profile?.range??220,a.profile?.angle??.6,offset,chase?'rgba(255,90,65,.40)':a.role==='scout'?'rgba(151,198,255,.30)':a.role==='tracker'?'rgba(220,154,255,.25)':'rgba(255,205,126,.24)');
     const x=a.x-camX,y=a.y-camY;
     character(ctx,x,y,a.heading,a.isGuard?'guard':'scientist',reduced?0:time*9,false);
+    if(a.role==='scout'||a.role==='tracker'){
+      const col=a.role==='scout'?'#a4d3ff':'#d9adf4';
+      rect(ctx,x-5,y+13,10,3,col);
+      label(ctx,a.role==='scout'?'SCOUT':'TRACKER',x,y+26,col);
+    }
     if(a.isGuard&&(a.state!=='PATROL'||a.suspicion>.25)){
       label(ctx,chase?'!':'?',x,y-20,chase?'#ff8d76':'#ffce87');
       rect(ctx,x-12,y-16,24,2,'#182021');rect(ctx,x-12,y-16,24*(chase?1:a.suspicion||0),2,chase?'#ff745d':'#efbf73');

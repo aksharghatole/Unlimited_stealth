@@ -7,7 +7,7 @@ import { Scientist } from './scientist.js';
 import { AudioEngine } from './audio.js';
 import { render } from './render.js';
 import { Facility, FLOOR_COUNT } from './facility.js';
-import { Guard, SecurityCamera, isHidden, lureNearest } from './security.js';
+import { Guard, SecurityCamera, isHidden, lureNearest, guardRole } from './security.js';
 import { Inventory, nearbyItem, MAX_CHARGES } from './inventory.js';
 import { TouchInput, bindHeldButton } from './touch.js';
 
@@ -312,7 +312,7 @@ function enterFloor(number) {
   player.vis = 0;
   player.shadow = 100;
   scientist = null;
-  guards = lab.patrols.map(path => new Guard(path,floor));
+  guards = lab.patrols.map((path,index) => new Guard(path,floor,guardRole(floor,index)));
   cameras = lab.cameras.map(spec => new SecurityCamera(spec,lab));
   lureCooldown=0; lurePulse=null;
   detectionTime = 0;
