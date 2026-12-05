@@ -134,6 +134,22 @@ function showJournal(open){
 }
 journalClose.addEventListener('click',()=>showJournal(false));
 journalOpenButton.addEventListener('click',()=>{if(floor)showJournal(true);});
+journal.addEventListener('keydown', e => {
+  if (!journalOpen || e.key !== 'Tab') return;
+  const focusable = [...journal.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])')]
+    .filter(element => !element.hidden && element.getAttribute('aria-hidden') !== 'true');
+  const first = focusable[0];
+  const last = focusable[focusable.length - 1];
+  if (!first) {
+    e.preventDefault();
+  } else if (e.shiftKey && (document.activeElement === first || !journal.contains(document.activeElement))) {
+    e.preventDefault();
+    last.focus();
+  } else if (!e.shiftKey && (document.activeElement === last || !journal.contains(document.activeElement))) {
+    e.preventDefault();
+    first.focus();
+  }
+});
 
 // --- Input ---
 document.addEventListener('keydown', e => {
