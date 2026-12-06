@@ -16,3 +16,12 @@ test('security state changes are announced politely to assistive technology', as
   assert.match(html, /id="hud-status"[^>]*aria-live="polite"/);
   assert.match(html, /id="hud-status"[^>]*aria-atomic="true"/);
 });
+
+test('archive dialog keeps keyboard focus within the modal', async () => {
+  const source = await readFile(new URL('../js/main.js', import.meta.url), 'utf8');
+  assert.match(source, /journal\.addEventListener\('keydown'/);
+  assert.match(source, /e\.key !== 'Tab'/);
+  assert.match(source, /e\.preventDefault\(\)/);
+  assert.match(source, /last\.focus\(\)/);
+  assert.match(source, /first\.focus\(\)/);
+});
