@@ -10,6 +10,6 @@ export function sectorSpec(floor){return SECTORS[floor-1];}
 export function objectiveHint(lab){
  if(lab.exitOpen)return 'Reach the green elevator';
  const left=lab.relays.filter(r=>!r.active).length;
- if(left)return 'Restore power: '+(lab.relays.length-left)+'/'+lab.relays.length+' relays [E]';
- return lab.bypass?'Access card (quiet) OR maintenance bypass (noisy) [E]':'Find the amber keycard [E]';
+ if(left)return 'Restore power: '+(lab.relays.length-left)+'/'+lab.relays.length+' relays [E / USE]';
+ return lab.bypass?'Access card (quiet) OR maintenance bypass (noisy) [E / USE]':'Find the amber keycard [E / USE]';
 }
