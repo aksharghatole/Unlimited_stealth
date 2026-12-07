@@ -25,3 +25,10 @@ test('archive dialog keeps keyboard focus within the modal', async () => {
   assert.match(source, /last\.focus\(\)/);
   assert.match(source, /first\.focus\(\)/);
 });
+
+
+test('archive controls expose their keyboard shortcuts to assistive technology', async () => {
+  const html = await readFile(new URL('../index.html', import.meta.url), 'utf8');
+  assert.match(html, /id="journal-open"[^>]*aria-keyshortcuts="J"/);
+  assert.match(html, /id="journal-close"[^>]*aria-keyshortcuts="J Escape"/);
+});
