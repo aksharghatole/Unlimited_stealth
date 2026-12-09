@@ -90,3 +90,14 @@ test('powered bypass rejects early use; unpowered containment allows immediate u
     assert.ok(lab.reachedExit(center(lab.exit)));
   }
 });
+test('required objective prompts include the touchscreen Use control across sectors',()=>{
+  for(let floor=1;floor<=FLOOR_COUNT;floor++){
+    const lab=new Facility(42,floor);
+    assert.match(lab.hint,/E \/ USE/);
+    for(const relay of lab.relays){
+      assert.equal(lab.interact(center(relay)).ok,true);
+      if(!lab.powered)assert.match(lab.hint,/E \/ USE/);
+    }
+    if(!lab.exitOpen)assert.match(lab.hint,/E \/ USE/);
+  }
+});
