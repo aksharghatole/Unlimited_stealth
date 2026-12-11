@@ -8,7 +8,8 @@ export const TileType = {
   DOOR_LOCKED: 4,  // exit — needs keycard
   DOOR_OPEN: 5,    // exit after keycard
   GLASS: 6,        // observation window (see-through, not walk-through)
-  VENT: 7          // optional hiding spot
+  VENT: 7,         // optional hiding spot
+  COVER: 8         // solid industrial equipment; blocks movement and sight
 };
 
 // 20 x 15 hand-crafted lab
@@ -56,13 +57,13 @@ export class Lab {
   isWall(tx, ty) {
     if (tx < 0 || ty < 0 || tx >= this.width || ty >= this.height) return true;
     const t = this.map[ty][tx];
-    return t === TileType.WALL || t === TileType.TABLE || t === TileType.DESK || t === TileType.GLASS || t === TileType.DOOR_LOCKED;
+    return t === TileType.WALL || t === TileType.TABLE || t === TileType.DESK || t === TileType.GLASS || t === TileType.DOOR_LOCKED || t === TileType.COVER;
   }
 
   isOpaque(tx, ty) {
     if (tx < 0 || ty < 0 || tx >= this.width || ty >= this.height) return true;
     const t = this.map[ty][tx];
-    return t === TileType.WALL || t === TileType.TABLE || t === TileType.DESK || t === TileType.DOOR_LOCKED;
+    return t === TileType.WALL || t === TileType.TABLE || t === TileType.DESK || t === TileType.DOOR_LOCKED || t === TileType.COVER;
   }
 
   openExit() {
