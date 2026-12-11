@@ -36,6 +36,10 @@ Press E near green cells or blue archive terminals. Carry up to three jammer cel
 
 Use E (or the touchscreen Use button) near marked terminals. Maintenance controls open a real shortcut through a previously sealed wall, unlock elevator access without a card, and send the nearest available guard to investigate. The bypass is free; optional jammer cells and archives never gate progression. A quiet card unlock leaves the maintenance gate sealed unless you later activate the bypass. The generator validates prerequisite and door-state reachability; automated geometry tests do not establish stealth fairness or real-device playability.
 
+## Environmental cover
+
+From sector two, seeded rooms contain solid industrial equipment cabinets. Move behind them to break a guard or camera's line of sight; they are obstacles, not crouch-to-hide vents. Security can still walk around them, and tracker hearing follows the remaining walkable routes. Cabinets stay off patrol routes, doorways, room centers and objective/pickup tiles. The first sector stays open for onboarding. Geometry tests check reachability and sightline occlusion; manual balance testing is still needed.
+
 ## Security roles
 
 - Patrol: balanced security guard, present from sector one.

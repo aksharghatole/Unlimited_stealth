@@ -110,6 +110,24 @@ export class Facility extends Lab {
       this.bypass={x:near.x+2,y:near.y+3,gate,active:false};
       this.map[gate.y][gate.x]=TileType.DOOR_LOCKED;
     }
+    // Keep onboarding open. Later rooms contain solid equipment off all patrol
+    // paths, doorways, interaction tiles and room centers.
+    // Add this after objectives so existing seed/sector placements stay stable.
+    this.cover=[];
+    if(floor>=2){
+      const reserved=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,
+        ...this.hideouts,...this.cameras,...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
+      for(const r of rooms){
+        if(r.id===start)continue;
+        const spots=[{x:r.x+1,y:r.y+2},{x:r.x+2,y:r.y+1},{x:r.x+2,y:r.y+3}];
+        // Exit-room patrols turn one column earlier to avoid the elevator.
+        if(r.id!==exitRoom.id)spots.push({x:r.x+3,y:r.y+2});
+        const spot=pick(rng,spots.filter(p=>!reserved.has(key(p))&&this.map[p.y][p.x]===TileType.FLOOR));
+        if(!spot)continue;
+        this.map[spot.y][spot.x]=TileType.COVER;
+        this.cover.push(spot);
+      }
+    }
     if(!this.validateObjectives())throw new Error('Invalid objective layout: '+this.seed+'/'+floor);
   }
   get powered(){return this.relays.every(r=>r.active);}

@@ -31,6 +31,15 @@ function drawTile(c,t,x,y,s,noise,p,light){
     rect(c,x+3,y+4,s-6,s-5,'#10191d');rect(c,x+3,y+1,s-6,s-9,t===TileType.TABLE?'#708184':'#545550');
     rect(c,x+6,y+4,s-12,s-15,t===TileType.TABLE?'#465d61':'#363b38');
     if(t===TileType.DESK){rect(c,x+10,y+8,14,9,'#142728');rect(c,x+12,y+10,10,5,'#75c0ae');}
+  }else if(t===TileType.COVER){
+    // Full-tile equipment cabinet, visually solid from every approach.
+    rect(c,x+1,y+1,s-2,s-2,'#10191d');
+    rect(c,x+2,y+2,s-4,s-7,'#56636a');
+    rect(c,x+4,y+5,s-8,s-13,'#313e44');
+    for(let i=8;i<s-12;i+=5)rect(c,x+7,y+i,s-14,2,'#1a252a');
+    rect(c,x+s-10,y+6,4,4,'#d5a65d');
+    rect(c,x+2,y+s-6,s-4,4,'#192529');
+    line(c,x+2,y+2,x+s-3,y+2,'#819096');
   }else if(t===TileType.VENT){
     rect(c,x+4,y+4,s-8,s-8,'#142d29');rect(c,x+6,y+6,s-12,s-12,'#234b42');
     for(let i=9;i<s-5;i+=5)line(c,x+8,y+i,x+s-8,y+i,'#111e20',2);
