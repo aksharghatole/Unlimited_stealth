@@ -136,6 +136,19 @@ export class Facility extends Lab {
       const spot=pick(rng,spots);
       if(spot)this.console={...spot,used:false};
     }
+    // Optional sealed observation alcove on the outer boundary. It is
+    // a dead end, never a required route or an opening into another room.
+    this.secret=null;
+    if(floor>=3){
+      const options=rooms.filter(r=>r.id!==start&&r.id!==exitRoom.id&&r.row===0)
+        .map(r=>({x:r.x+2,y:0,approach:{x:r.x+2,y:1}}))
+        .filter(p=>!this.isWall(p.approach.x,p.approach.y)&&!this.cameras.some(c=>key(c)===key(p.approach)));
+      const spot=pick(rng,options);
+      if(spot){
+        this.secret={...spot,opened:false,read:false};
+        this.map[spot.y][spot.x]=TileType.DOOR_LOCKED;
+      }
+    }
     if(!this.validateObjectives())throw new Error('Invalid objective layout: '+this.seed+'/'+floor);
   }
   get powered(){return this.relays.every(r=>r.active);}
