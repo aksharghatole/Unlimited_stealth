@@ -65,3 +65,5 @@ Sectors 3–5 may contain a concealed observation recess on the outer wall. Appr
 Later sectors may have a sealed, walkable 3×3 supply annex off the south boundary. Approach the service hatch and use E to open it. An extra jammer cell becomes available inside; it respects the normal inventory cap. The annex is optional and never gates escape.
 
 Hidden observation logs are retained in the run journal (J / Log), alongside archive evidence. They do not increase the five-record ending counter and remain readable after leaving their sector.
+
+Each open supply annex contains a distinct inspectable environmental encounter. Stand at the far end and use E to recover a story fragment in the journal. Encounters are optional, one-time, and do not count toward the archive ending.
