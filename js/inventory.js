@@ -11,7 +11,7 @@ export const ARCHIVE=[
  {id:'05',title:'Surface relay',body:'If Subject 07 reaches the surface, the relay will accept the recovered records. Do not return to the operating room. Whoever you were before, you are still a person.'}
 ];
 export class Inventory {
- constructor(){this.charges=1;this.records=new Map();}
+ constructor(){this.charges=1;this.records=new Map();this.notes=new Map();}
  collectCell(item){
    if(item?.type!=='cell'||item.collected||this.charges>=MAX_CHARGES)return false;
    this.charges++;item.collected=true;return true;
@@ -28,6 +28,10 @@ export class Inventory {
    this.charges--;
    for(const c of targets)c.disable(JAM_DURATION);
    return targets.length;
+ }
+ rememberNote(note){
+   if(!note?.id||!note.title||!note.body||this.notes.has(note.id))return false;
+   this.notes.set(note.id,{...note});return true;
  }
  ending(){
    return this.records.size>=4?'TRANSMISSION — you escaped and exposed Protocol Zero.':'FUGITIVE — you escaped, but the facility kept its secrets.';

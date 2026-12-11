@@ -120,8 +120,8 @@ function showJournal(open){
   updateTouchControls();
   if(open){
     journalEntries.replaceChildren();
-    if(!inventory.records.size)journalEntries.textContent='No recovered records. Find blue archive terminals and press E.';
-    for(const record of [...inventory.records.values()].sort((a,b)=>a.id.localeCompare(b.id))){
+    if(!inventory.records.size&&!inventory.notes.size)journalEntries.textContent='No recovered records. Find blue archive terminals and press E.';
+    for(const record of [...inventory.records.values(),...inventory.notes.values()].sort((a,b)=>a.id.localeCompare(b.id))){
       const article=document.createElement('article');
       const heading=document.createElement('h3');heading.textContent=record.id+' / '+record.title;
       const body=document.createElement('p');body.textContent=record.body;
@@ -190,6 +190,7 @@ function performAction(k){
   if (floor && k === 'e') {
     const result=lab.interact(player)||useConsole(lab,player,cameras)||useSecret(lab,player)||useAnnex(lab,player);
     if(result){
+      if(result.note)inventory.rememberNote(result.note);
       subtitleEl.textContent=result.message;
       objectiveEl.textContent=lab.hint;
       if(result.ok){audio.playBeep(1400,.08,.2);accent('access');}
