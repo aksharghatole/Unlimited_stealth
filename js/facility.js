@@ -149,6 +149,24 @@ export class Facility extends Lab {
         this.map[spot.y][spot.x]=TileType.DOOR_LOCKED;
       }
     }
+    // Append a sealed annex north of the existing map without shifting any
+    // existing coordinates: use the south boundary instead.
+    this.annex=null;
+    if(floor>=3){
+      const candidates=rooms.filter(r=>r.row===rows-1&&r.id!==start&&r.id!==exitRoom.id);
+      const room=pick(rng,candidates);
+      if(room){
+        const y=this.height-1,x=room.x+2;
+        const approach={x,y:y-1};
+        const gate={x,y};
+        const supply={x,y:y+2,type:'cell',collected:false};
+        for(let i=0;i<4;i++)this.map.push(Array(this.width).fill(TileType.WALL));
+        this.height=this.map.length;
+        this.map[y][x]=TileType.DOOR_LOCKED;
+        for(let j=y+1;j<=y+3;j++)for(let i=x-1;i<=x+1;i++)this.map[j][i]=TileType.FLOOR;
+        this.annex={gate,approach,supply,opened:false};
+      }
+    }
     if(!this.validateObjectives())throw new Error('Invalid objective layout: '+this.seed+'/'+floor);
   }
   get powered(){return this.relays.every(r=>r.active);}

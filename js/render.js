@@ -159,6 +159,10 @@ export function render(ctx,state){
     const g=lab.bypass.gate,x=(g.x+.5)*ts,y=(g.y+.5)*ts;
     if(Math.hypot(x-player.x,y-player.y)<200)label(ctx,lab.bypass.active?'MAINTENANCE OPEN':'MAINTENANCE LOCKED',x-camX,y-camY-24,'#e4ae77');
   }
+  if(lab.annex){
+    const a=lab.annex,g=a.gate,x=(g.x+.5)*ts,y=(g.y+.5)*ts;
+    if(Math.hypot(x-player.x,y-player.y)<110)label(ctx,a.opened?'SUPPLY ANNEX':'SERVICE HATCH [E]',x-camX,y-camY-15,'#a9c9b1');
+  }
   if(lab.secret){
     const s=lab.secret,x=(s.x+.5)*ts,y=(s.y+.5)*ts;
     if(Math.hypot(x-player.x,y-player.y)<100){
