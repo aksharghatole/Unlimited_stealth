@@ -15,5 +15,6 @@ export function useSecret(lab,player){
  }
  if(s.read||lab.distanceTo(player,s.approach)>24)return null;
  s.read=true;
- return {ok:true,message:SECRET_NOTES[lab.floor]};
+ const message=SECRET_NOTES[lab.floor];
+ return {ok:true,message,note:{id:'S'+lab.floor,title:'Hidden observation / Sector '+lab.floor,body:message}};
 }
