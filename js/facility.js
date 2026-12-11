@@ -128,6 +128,14 @@ export class Facility extends Lab {
         this.cover.push(spot);
       }
     }
+    // Optional security console, in a reachable unoccupied interior tile.
+    this.console=null;
+    if(floor>=2){
+      const occupied=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,...this.hideouts,...this.cameras,...this.cover,...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
+      const spots=rooms.filter(r=>r.id!==start).map(r=>r.center).filter(p=>!occupied.has(key(p))&&this.map[p.y][p.x]===TileType.FLOOR);
+      const spot=pick(rng,spots);
+      if(spot)this.console={...spot,used:false};
+    }
     if(!this.validateObjectives())throw new Error('Invalid objective layout: '+this.seed+'/'+floor);
   }
   get powered(){return this.relays.every(r=>r.active);}
