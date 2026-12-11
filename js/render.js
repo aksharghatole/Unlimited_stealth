@@ -159,6 +159,15 @@ export function render(ctx,state){
     const g=lab.bypass.gate,x=(g.x+.5)*ts,y=(g.y+.5)*ts;
     if(Math.hypot(x-player.x,y-player.y)<200)label(ctx,lab.bypass.active?'MAINTENANCE OPEN':'MAINTENANCE LOCKED',x-camX,y-camY-24,'#e4ae77');
   }
+  if(lab.secret){
+    const s=lab.secret,x=(s.x+.5)*ts,y=(s.y+.5)*ts;
+    if(Math.hypot(x-player.x,y-player.y)<100){
+      const sx=x-camX,sy=y-camY;
+      rect(ctx,sx-12,sy-8,24,16,s.opened?'#17252a':'#414d51');
+      rect(ctx,sx-8,sy-4,16,8,s.opened?'#a5d4bc':'#59676b');
+      if(!s.read)label(ctx,s.opened?'OBSERVATION LOG':'LOOSE PANEL',sx,sy+24,'#b7c8bd');
+    }
+  }
   if(lab.console){
     const a=lab.console,x=(a.x+.5)*ts,y=(a.y+.5)*ts;
     if(Math.hypot(x-player.x,y-player.y)<230){
