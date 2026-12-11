@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { useAnnex } from '../js/annex.js';
 import { Facility, FLOOR_COUNT } from '../js/facility.js';
 import { Scientist } from '../js/scientist.js';
 import { Player } from '../js/player.js';
@@ -22,6 +23,11 @@ test('every generated sector is connected, has a reachable card and unlockable e
     assert.equal(lab.collect(center(lab.card)),false);
     assert.ok(lab.reachable().has(key(lab.exit)));
     assert.equal(lab.reachedExit(center(lab.exit)),true);
+    // Optional annex must remain inaccessible until its independent hatch opens.
+    if(lab.annex){
+      assert.ok(!lab.reachable().has(key(lab.annex.supply)));
+      assert.ok(useAnnex(lab,center(lab.annex.approach)).ok);
+    }
     const unlocked=lab.reachable();
     for(let y=0;y<lab.height;y++) for(let x=0;x<lab.width;x++)
       if(!lab.isWall(x,y)) assert.ok(unlocked.has(x+','+y));

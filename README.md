@@ -59,3 +59,7 @@ Sectors 2–5 contain an optional violet security console. Use E nearby to disab
 ## Hidden observation panels
 
 Sectors 3–5 may contain a concealed observation recess on the outer wall. Approach the loose panel and use E twice to uncover and read an optional environmental log. These recesses do not alter collision, unlock exits, or count toward the archive ending. Their placement is seeded; some layouts have no eligible recess.
+
+## Supply annexes
+
+Later sectors may have a sealed, walkable 3×3 supply annex off the south boundary. Approach the service hatch and use E to open it. An extra jammer cell becomes available inside; it respects the normal inventory cap. The annex is optional and never gates escape.

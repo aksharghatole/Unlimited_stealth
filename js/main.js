@@ -9,6 +9,7 @@ import { render } from './render.js';
 import { Facility, FLOOR_COUNT } from './facility.js';
 import { Guard, SecurityCamera, isHidden, lureNearest, guardRole } from './security.js';
 import { Inventory, nearbyItem, MAX_CHARGES } from './inventory.js';
+import { useAnnex } from './annex.js';
 import { useSecret } from './secrets.js';
 import { useConsole } from './console.js';
 import { TouchInput, bindHeldButton } from './touch.js';
@@ -187,7 +188,7 @@ function performAction(k){
     return;
   }
   if (floor && k === 'e') {
-    const result=lab.interact(player)||useConsole(lab,player,cameras)||useSecret(lab,player);
+    const result=lab.interact(player)||useConsole(lab,player,cameras)||useSecret(lab,player)||useAnnex(lab,player);
     if(result){
       subtitleEl.textContent=result.message;
       objectiveEl.textContent=lab.hint;
