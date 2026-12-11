@@ -8,6 +8,7 @@ import { AudioEngine } from './audio.js';
 import { render } from './render.js';
 import { Facility, FLOOR_COUNT } from './facility.js';
 import { Guard, SecurityCamera, isHidden, lureNearest, guardRole } from './security.js';
+import { decoyTarget } from './decoy.js';
 import { Inventory, nearbyItem, MAX_CHARGES } from './inventory.js';
 import { useAnnex, annexEncounter } from './annex.js';
 import { useSecret } from './secrets.js';
@@ -75,6 +76,7 @@ const touchInput=new TouchInput();
 const struggleButton=document.getElementById('struggle-button');
 const touchActions=document.getElementById('touch-actions');
 const touchLure=document.getElementById('touch-lure');
+const touchDecoy=document.getElementById('touch-decoy');
 const touchJam=document.getElementById('touch-jam');
 const heldButtons=touchControls.querySelectorAll('[data-key]');
 heldButtons.forEach(button=>bindHeldButton(button,touchInput,()=>audio.init()));
@@ -179,8 +181,10 @@ function performAction(k){
     return;
   }
 
-  if (floor && k === 'q' && lureCooldown<=0) {
-    const point={x:player.x,y:player.y};
+  if (floor && (k === 'q'||k === 'g') && lureCooldown<=0) {
+    const point=k==='g'?decoyTarget(player,lab):{x:player.x,y:player.y};
+    if(!point){subtitleEl.textContent='DECOY BLOCKED — face an open passage.';return;}
+    if(k==='g')subtitleEl.textContent='DECOY THROWN — move while security investigates.';
     lureNearest(guards,point,lab);
     lureCooldown=12;
     lurePulse={...point,time:1.2};
@@ -431,6 +435,8 @@ function loop(now) {
   shadowEl.textContent = Math.round(player.shadow) + '%';
   cellsEl.textContent=floor?inventory.charges+'/'+MAX_CHARGES:'—';
   archiveEl.textContent=floor?inventory.records.size+'/5':'—';
+  touchDecoy.disabled=lureCooldown>0;
+  touchDecoy.textContent=lureCooldown>0?'Decoy '+Math.ceil(lureCooldown)+'s':'Decoy';
   touchLure.disabled=lureCooldown>0;
   touchLure.textContent=lureCooldown>0?'Lure '+Math.ceil(lureCooldown)+'s':'Lure';
   touchJam.disabled=inventory.charges<=0;
