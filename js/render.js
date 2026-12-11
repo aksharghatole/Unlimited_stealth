@@ -162,6 +162,12 @@ export function render(ctx,state){
   if(lab.annex){
     const a=lab.annex,g=a.gate,x=(g.x+.5)*ts,y=(g.y+.5)*ts;
     if(Math.hypot(x-player.x,y-player.y)<110)label(ctx,a.opened?'SUPPLY ANNEX':'SERVICE HATCH [E]',x-camX,y-camY-15,'#a9c9b1');
+    if(a.opened){
+      const nx=(a.supply.x+.5)*ts-camX,ny=(a.supply.y+1.5)*ts-camY;
+      rect(ctx,nx-10,ny-7,20,14,'#34464a');
+      rect(ctx,nx-7,ny-4,14,8,a.encounterRead?'#667675':'#b9a27d');
+      if(!a.encounterRead&&Math.hypot(nx+camX-player.x,ny+camY-player.y)<75)label(ctx,'INSPECT [E]',nx,ny-13,'#cbbba0');
+    }
   }
   if(lab.secret){
     const s=lab.secret,x=(s.x+.5)*ts,y=(s.y+.5)*ts;
