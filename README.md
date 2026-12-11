@@ -51,3 +51,7 @@ The same seed and sector retain the same role placement. All roles use existing 
 ## Tests
 
 Run `node --test` using Node.js 20 or later. No npm dependencies are required.
+
+## Security override
+
+Sectors 2–5 contain an optional violet security console. Use E nearby to disable all sector cameras for 18 seconds without consuming a jammer cell. The override works once per sector and attracts a guard. If all cameras are already offline, the console retains its charge. Objectives take interaction priority.
