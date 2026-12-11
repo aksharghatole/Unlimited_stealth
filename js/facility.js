@@ -149,8 +149,7 @@ export class Facility extends Lab {
         this.map[spot.y][spot.x]=TileType.DOOR_LOCKED;
       }
     }
-    // Append a sealed annex north of the existing map without shifting any
-    // existing coordinates: use the south boundary instead.
+    // Append a sealed annex south of the existing map, preserving coordinates.
     this.annex=null;
     if(floor>=3){
       const candidates=rooms.filter(r=>r.row===rows-1&&r.id!==start&&r.id!==exitRoom.id);
@@ -160,7 +159,7 @@ export class Facility extends Lab {
         const approach={x,y:y-1};
         const gate={x,y};
         const supply={x,y:y+2,type:'cell',collected:false};
-        for(let i=0;i<4;i++)this.map.push(Array(this.width).fill(TileType.WALL));
+        for(let i=0;i<5;i++)this.map.push(Array(this.width).fill(TileType.WALL));
         this.height=this.map.length;
         this.map[y][x]=TileType.DOOR_LOCKED;
         for(let j=y+1;j<=y+3;j++)for(let i=x-1;i<=x+1;i++)this.map[j][i]=TileType.FLOOR;
