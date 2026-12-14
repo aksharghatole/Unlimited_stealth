@@ -183,6 +183,12 @@ export class Facility extends Lab {
         const p=pick(rng,spots);spots.splice(spots.indexOf(p),1);this.tripwires.push({...p});
       }
     }
+    this.duct=null;
+    if(floor>=3&&this.hideouts.length>=2){
+      const a=pick(rng,this.hideouts);
+      const candidates=this.hideouts.filter(p=>Math.abs(p.x-a.x)+Math.abs(p.y-a.y)>=6);
+      if(candidates.length)this.duct={a:{...a},b:{...pick(rng,candidates)}};
+    }
     if(!this.validateObjectives())throw new Error('Invalid objective layout: '+this.seed+'/'+floor);
   }
   get powered(){return this.relays.every(r=>r.active);}

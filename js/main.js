@@ -12,6 +12,7 @@ import { stepTripwire } from './tripwire.js';
 import { stepDebris } from './hazards.js';
 import { decoyTarget } from './decoy.js';
 import { Inventory, nearbyItem, MAX_CHARGES } from './inventory.js';
+import { useDuct } from './duct.js';
 import { useAnnex, annexEncounter } from './annex.js';
 import { useSecret } from './secrets.js';
 import { useConsole } from './console.js';
@@ -194,7 +195,7 @@ function performAction(k){
     return;
   }
   if (floor && k === 'e') {
-    const result=lab.interact(player)||useConsole(lab,player,cameras)||useSecret(lab,player)||useAnnex(lab,player)||annexEncounter(lab,player);
+    const result=useDuct(lab,player)||lab.interact(player)||useConsole(lab,player,cameras)||useSecret(lab,player)||useAnnex(lab,player)||annexEncounter(lab,player);
     if(result){
       if(result.note)inventory.rememberNote(result.note);
       subtitleEl.textContent=result.message;
