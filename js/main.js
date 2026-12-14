@@ -8,6 +8,7 @@ import { AudioEngine } from './audio.js';
 import { render } from './render.js';
 import { Facility, FLOOR_COUNT } from './facility.js';
 import { Guard, SecurityCamera, isHidden, lureNearest, guardRole } from './security.js';
+import { stepDebris } from './hazards.js';
 import { decoyTarget } from './decoy.js';
 import { Inventory, nearbyItem, MAX_CHARGES } from './inventory.js';
 import { useAnnex, annexEncounter } from './annex.js';
@@ -397,6 +398,13 @@ function loop(now) {
   }
 
   if (floor && !ended) {
+    const debrisNoise=stepDebris(lab,player);
+    if(debrisNoise){
+      lureNearest(guards,debrisNoise,lab,240);
+      lurePulse={...debrisNoise,time:1.2};
+      subtitleEl.textContent='DEBRIS CRUNCH — crouch to cross quietly.';
+      audio.playBeep(220,.08,.12);
+    }
     lureCooldown=Math.max(0,lureCooldown-dt);
     if(lurePulse && (lurePulse.time-=dt)<=0) lurePulse=null;
     for(const camera of cameras) if(camera.tick(dt,player,lab)) {

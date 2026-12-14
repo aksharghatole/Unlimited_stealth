@@ -159,6 +159,11 @@ export function render(ctx,state){
     const g=lab.bypass.gate,x=(g.x+.5)*ts,y=(g.y+.5)*ts;
     if(Math.hypot(x-player.x,y-player.y)<200)label(ctx,lab.bypass.active?'MAINTENANCE OPEN':'MAINTENANCE LOCKED',x-camX,y-camY-24,'#e4ae77');
   }
+  for(const p of lab.debris||[]){
+    const x=(p.x+.5)*ts-camX,y=(p.y+.5)*ts-camY;
+    for(const [dx,dy] of [[-9,-6],[4,-8],[-3,5],[10,7]])rect(ctx,x+dx,y+dy,5,3,'#a68c72');
+    if(Math.hypot(x+camX-player.x,y+camY-player.y)<75)label(ctx,'DEBRIS · CROUCH',x,y-15,'#c9a98a');
+  }
   if(lab.annex){
     const a=lab.annex,g=a.gate,x=(g.x+.5)*ts,y=(g.y+.5)*ts;
     if(Math.hypot(x-player.x,y-player.y)<110)label(ctx,a.opened?'SUPPLY ANNEX':'SERVICE HATCH [E]',x-camX,y-camY-15,'#a9c9b1');
