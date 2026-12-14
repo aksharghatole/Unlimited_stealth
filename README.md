@@ -67,3 +67,5 @@ Later sectors may have a sealed, walkable 3×3 supply annex off the south bounda
 Hidden observation logs are retained in the run journal (J / Log), alongside archive evidence. They do not increase the five-record ending counter and remain readable after leaving their sector.
 
 Each open supply annex contains a distinct inspectable environmental encounter. Stand at the far end and use E to recover a story fragment in the journal. Encounters are optional, one-time, and do not count toward the archive ending.
+
+Press G (or Decoy on touch) to throw a noise decoy up to 160 pixels in your facing direction. Solid obstacles stop the throw; a blocked throw does not consume the cooldown. Decoys and local lures share the 12-second cooldown.
