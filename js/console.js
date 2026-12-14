@@ -4,8 +4,9 @@ export function useConsole(lab,player,cameras){
  const terminal=lab.console;
  if(!terminal||!lab.canUse(player,terminal,45))return null;
  if(terminal.used)return {ok:false,message:'OVERRIDE SPENT — security restored.'};
- if(!cameras.some(c=>!c.disabledFor))return {ok:false,message:'Cameras already offline. Override retained.'};
+ if(!cameras.some(c=>!c.disabledFor)&&!(lab.tripwires||[]).some(w=>!w.disabledFor))return {ok:false,message:'Cameras already offline. Override retained.'};
  terminal.used=true;
  for(const camera of cameras)camera.disable(OVERRIDE_DURATION);
+ for(const w of lab.tripwires||[])w.disabledFor=OVERRIDE_DURATION;
  return {ok:true,noisy:true,message:'SECURITY OVERRIDE — cameras offline for 18 seconds. Guards alerted.'};
 }
