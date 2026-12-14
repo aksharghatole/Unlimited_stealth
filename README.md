@@ -71,3 +71,5 @@ Each open supply annex contains a distinct inspectable environmental encounter. 
 Press G (or Decoy on touch) to throw a noise decoy up to 160 pixels in your facing direction. Solid obstacles stop the throw; a blocked throw does not consume the cooldown. Decoys and local lures share the 12-second cooldown.
 
 Sectors 3–5 contain scattered noisy debris. Walking or sprinting onto a marked patch produces a local guard distraction; crouching across it is silent. Patches remain traversable and do not block objectives.
+
+Sectors 4–5 include low laser tripwires. Crouch through marked tiles to avoid triggering a facility-wide guard investigation. Standing up on a beam also triggers it; leaving the tile re-arms it. Tripwires do not block movement or consume equipment.

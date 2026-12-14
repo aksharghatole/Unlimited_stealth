@@ -175,6 +175,14 @@ export class Facility extends Lab {
         const p=pick(rng,spots);spots.splice(spots.indexOf(p),1);this.debris.push({...p});
       }
     }
+    this.tripwires=[];
+    if(floor>=4){
+      const reserved=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,...this.hideouts,...this.cameras,...this.cover,...this.debris,...(this.console?[this.console]:[]),...(this.secret?[this.secret.approach]:[]),...(this.annex?[this.annex.approach]:[]),...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
+      const spots=rooms.filter(r=>r.id!==start).flatMap(r=>[{x:r.x+1,y:r.y+2},{x:r.x+3,y:r.y+2}]).filter(p=>!reserved.has(key(p))&&this.map[p.y][p.x]===TileType.FLOOR);
+      for(let i=0;i<floor-3&&spots.length;i++){
+        const p=pick(rng,spots);spots.splice(spots.indexOf(p),1);this.tripwires.push({...p});
+      }
+    }
     if(!this.validateObjectives())throw new Error('Invalid objective layout: '+this.seed+'/'+floor);
   }
   get powered(){return this.relays.every(r=>r.active);}

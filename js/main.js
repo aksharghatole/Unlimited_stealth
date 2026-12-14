@@ -8,6 +8,7 @@ import { AudioEngine } from './audio.js';
 import { render } from './render.js';
 import { Facility, FLOOR_COUNT } from './facility.js';
 import { Guard, SecurityCamera, isHidden, lureNearest, guardRole } from './security.js';
+import { stepTripwire } from './tripwire.js';
 import { stepDebris } from './hazards.js';
 import { decoyTarget } from './decoy.js';
 import { Inventory, nearbyItem, MAX_CHARGES } from './inventory.js';
@@ -398,6 +399,14 @@ function loop(now) {
   }
 
   if (floor && !ended) {
+    const wireAlert=stepTripwire(lab,player);
+    if(wireAlert){
+      lureNearest(guards,wireAlert,lab,Infinity);
+      lurePulse={...wireAlert,time:1.2};
+      subtitleEl.textContent='TRIPWIRE ALERT — security investigating. Crouch under beams.';
+      audio.playBeep(850,.12,.15);
+      accent('danger');
+    }
     const debrisNoise=stepDebris(lab,player);
     if(debrisNoise){
       lureNearest(guards,debrisNoise,lab,240);

@@ -159,6 +159,13 @@ export function render(ctx,state){
     const g=lab.bypass.gate,x=(g.x+.5)*ts,y=(g.y+.5)*ts;
     if(Math.hypot(x-player.x,y-player.y)<200)label(ctx,lab.bypass.active?'MAINTENANCE OPEN':'MAINTENANCE LOCKED',x-camX,y-camY-24,'#e4ae77');
   }
+  for(const p of lab.tripwires||[]){
+    const x=(p.x+.5)*ts-camX,y=(p.y+.5)*ts-camY;
+    rect(ctx,x-17,y-5,5,10,'#a57e80');
+    rect(ctx,x+12,y-5,5,10,'#a57e80');
+    rect(ctx,x-12,y-1,24,2,'#ef7676');
+    if(Math.hypot(x+camX-player.x,y+camY-player.y)<100)label(ctx,'LASER · CROUCH',x,y-14,'#efaaaa');
+  }
   for(const p of lab.debris||[]){
     const x=(p.x+.5)*ts-camX,y=(p.y+.5)*ts-camY;
     for(const [dx,dy] of [[-9,-6],[4,-8],[-3,5],[10,7]])rect(ctx,x+dx,y+dy,5,3,'#a68c72');
