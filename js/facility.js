@@ -166,6 +166,15 @@ export class Facility extends Lab {
         this.annex={gate,approach,supply,opened:false};
       }
     }
+    // Noise-sensitive debris is traversable and never occupies an objective.
+    this.debris=[];
+    if(floor>=3){
+      const reserved=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,...this.hideouts,...this.cameras,...this.cover,...(this.console?[this.console]:[]),...(this.secret?[this.secret.approach]:[]),...(this.annex?[this.annex.approach]:[]),...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
+      const spots=rooms.filter(r=>r.id!==start).map(r=>r.center).filter(p=>!reserved.has(key(p))&&this.map[p.y][p.x]===TileType.FLOOR);
+      for(let i=0;i<floor-2&&spots.length;i++){
+        const p=pick(rng,spots);spots.splice(spots.indexOf(p),1);this.debris.push({...p});
+      }
+    }
     if(!this.validateObjectives())throw new Error('Invalid objective layout: '+this.seed+'/'+floor);
   }
   get powered(){return this.relays.every(r=>r.active);}
