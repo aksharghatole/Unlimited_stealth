@@ -159,6 +159,12 @@ export function render(ctx,state){
     const g=lab.bypass.gate,x=(g.x+.5)*ts,y=(g.y+.5)*ts;
     if(Math.hypot(x-player.x,y-player.y)<200)label(ctx,lab.bypass.active?'MAINTENANCE OPEN':'MAINTENANCE LOCKED',x-camX,y-camY-24,'#e4ae77');
   }
+  if(lab.duct)for(const p of [lab.duct.a,lab.duct.b]){
+    const x=(p.x+.5)*ts-camX,y=(p.y+.5)*ts-camY;
+    rect(ctx,x-13,y-13,26,3,'#79c5b4');
+    rect(ctx,x-13,y+10,26,3,'#79c5b4');
+    if(Math.hypot(x+camX-player.x,y+camY-player.y)<90)label(ctx,'DUCT · CROUCH + E',x,y-19,'#a3dfcf');
+  }
   for(const p of lab.tripwires||[]){
     const x=(p.x+.5)*ts-camX,y=(p.y+.5)*ts-camY;
     rect(ctx,x-17,y-5,5,10,'#a57e80');
