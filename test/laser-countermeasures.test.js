@@ -43,3 +43,11 @@ test('spent console distinguishes active relief from restored security',()=>{
  assert.equal(useConsole(lab,{},[]).ok,true);
  assert.equal(lab.console.used,true);
 });
+
+test('console reports disconnected security without spending override',()=>{
+ const lab={console:{used:false},canUse:()=>true,tripwires:[]};
+ const result=useConsole(lab,{},[]);
+ assert.equal(result.ok,false);
+ assert.match(result.message,/No security devices connected/);
+ assert.equal(lab.console.used,false);
+});
