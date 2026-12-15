@@ -24,3 +24,22 @@ test('spent console distinguishes active relief from restored security',()=>{
  tickTripwires(lab,13);
  assert.match(useConsole(lab,{},[]).message,/security restored/);
 });
+
+ test('jammer retains charge when every nearby laser is already offline',()=>{
+ const lab={tileSize:40,tripwires:[{x:1,y:1,disabledFor:3}],isOpaque:()=>false};
+ const inv=new Inventory(),p={x:60,y:60};
+ assert.equal(inv.jam(p,[],lab),0);
+ assert.equal(inv.charges,1);
+ assert.equal(lab.tripwires[0].disabledFor,3);
+ tickTripwires(lab,3);
+ assert.equal(inv.jam(p,[],lab),1);
+ assert.equal(inv.charges,0);
+});
+ test('unused console retains override until security rearms',()=>{
+ const lab={console:{used:false},canUse:()=>true,tripwires:[{x:1,y:1,disabledFor:2}]};
+ assert.equal(useConsole(lab,{},[]).ok,false);
+ assert.equal(lab.console.used,false);
+ tickTripwires(lab,2);
+ assert.equal(useConsole(lab,{},[]).ok,true);
+ assert.equal(lab.console.used,true);
+});
