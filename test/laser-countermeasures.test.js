@@ -51,3 +51,12 @@ test('console reports disconnected security without spending override',()=>{
  assert.match(result.message,/No security devices connected/);
  assert.equal(lab.console.used,false);
 });
+
+ test('sector override never shortens existing security relief',()=>{
+ const lab={console:{used:false},canUse:()=>true,tripwires:[{disabledFor:25},{disabledFor:0}]};
+ const camera={disabledFor:30,disable(seconds){this.disabledFor=seconds;}};
+ assert.equal(useConsole(lab,{},[camera]).ok,true);
+ assert.equal(camera.disabledFor,30);
+ assert.equal(lab.tripwires[0].disabledFor,25);
+ assert.equal(lab.tripwires[1].disabledFor,18);
+});
