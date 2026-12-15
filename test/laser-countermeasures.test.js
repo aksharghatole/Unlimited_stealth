@@ -70,3 +70,12 @@ test('console reports disconnected security without spending override',()=>{
  assert.equal(nearbyItem([cell,archive],p,lab,52,inv),archive);
  assert.equal(nearbyItem([cell],p,lab,52,inv),cell);
 });
+
+ test('duplicate archive cannot obstruct unread evidence',()=>{
+ const inv=new Inventory(),p={x:60,y:60};
+ assert.equal(inv.read({type:'archive',id:'01'}),true);
+ const duplicate={type:'archive',id:'01',x:1,y:1},fresh={type:'archive',id:'02',x:2,y:1};
+ const lab={tileSize:40,isOpaque:()=>false,distanceTo:(_,i)=>i===duplicate?10:20};
+ assert.equal(nearbyItem([duplicate,fresh],p,lab,52,inv),fresh);
+ assert.equal(nearbyItem([duplicate],p,lab,52,inv),null);
+});
