@@ -42,7 +42,7 @@ export class Inventory {
    return this.records.size>=4?'TRANSMISSION — you escaped and exposed Protocol Zero.':'FUGITIVE — you escaped, but the facility kept its secrets.';
  }
 }
-export function nearbyItem(items,player,lab,range=52){
+export function nearbyItem(items,player,lab,range=52,inventory=null){
  return items.filter(i=>!i.collected&&lab.distanceTo(player,i)<=range&&clearSight(lab,player,{x:(i.x+.5)*lab.tileSize,y:(i.y+.5)*lab.tileSize}))
-   .sort((a,b)=>lab.distanceTo(player,a)-lab.distanceTo(player,b))[0]||null;
+   .sort((a,b)=>Number(inventory?.charges>=MAX_CHARGES&&a.type==='cell')-Number(inventory?.charges>=MAX_CHARGES&&b.type==='cell')||lab.distanceTo(player,a)-lab.distanceTo(player,b))[0]||null;
 }

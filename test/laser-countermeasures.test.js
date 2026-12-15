@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {Inventory} from '../js/inventory.js';
+import {Inventory,nearbyItem,MAX_CHARGES} from '../js/inventory.js';
 import {useConsole} from '../js/console.js';
 import {stepTripwire,tickTripwires} from '../js/tripwire.js';
 test('jammer disables nearby laser without cameras, consumes one cell and rearms',()=>{
@@ -59,4 +59,14 @@ test('console reports disconnected security without spending override',()=>{
  assert.equal(camera.disabledFor,30);
  assert.equal(lab.tripwires[0].disabledFor,25);
  assert.equal(lab.tripwires[1].disabledFor,18);
+});
+
+ test('full jammer capacity does not block nearby evidence',()=>{
+ const cell={type:'cell',x:1,y:1},archive={type:'archive',x:2,y:1};
+ const lab={tileSize:40,isOpaque:()=>false,distanceTo:(_,i)=>i===cell?10:20};
+ const p={x:60,y:60},inv=new Inventory();
+ assert.equal(nearbyItem([cell,archive],p,lab,52,inv),cell);
+ inv.charges=MAX_CHARGES;
+ assert.equal(nearbyItem([cell,archive],p,lab,52,inv),archive);
+ assert.equal(nearbyItem([cell],p,lab,52,inv),cell);
 });

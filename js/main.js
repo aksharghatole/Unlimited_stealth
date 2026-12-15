@@ -208,7 +208,7 @@ function performAction(k){
         accent('danger');
       }
     }else{
-      const item=nearbyItem(lab.items,player,lab);
+      const item=nearbyItem(lab.items,player,lab,52,inventory);
       if(item?.type==='cell')subtitleEl.textContent=inventory.collectCell(item)?'Jammer cell recovered.':'Cell capacity reached.';
       if(item?.type==='archive'&&inventory.read(item)){
         subtitleEl.textContent='ARCHIVE RECOVERED — J to read.';
