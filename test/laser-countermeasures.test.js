@@ -15,3 +15,12 @@ test('console can disable lasers even with no cameras',()=>{
  assert.ok(useConsole(lab,{},[]).ok);assert.equal(lab.tripwires[0].disabledFor,18);
  assert.equal(useConsole(lab,{},[]).ok,false);
 });
+
+test('spent console distinguishes active relief from restored security',()=>{
+ const lab={console:{used:false},canUse:()=>true,tripwires:[{x:1,y:1}]};
+ useConsole(lab,{},[]);
+ tickTripwires(lab,5.5);
+ assert.match(useConsole(lab,{},[]).message,/13s/);
+ tickTripwires(lab,13);
+ assert.match(useConsole(lab,{},[]).message,/security restored/);
+});
