@@ -169,8 +169,8 @@ export function render(ctx,state){
     const x=(p.x+.5)*ts-camX,y=(p.y+.5)*ts-camY;
     rect(ctx,x-17,y-5,5,10,'#a57e80');
     rect(ctx,x+12,y-5,5,10,'#a57e80');
-    rect(ctx,x-12,y-1,24,2,'#ef7676');
-    if(Math.hypot(x+camX-player.x,y+camY-player.y)<100)label(ctx,'LASER · CROUCH',x,y-14,'#efaaaa');
+    rect(ctx,x-12,y-1,24,2,p.disabledFor>0?'#527c73':'#ef7676');
+    if(Math.hypot(x+camX-player.x,y+camY-player.y)<100)label(ctx,p.disabledFor>0?'LASER OFF '+Math.ceil(p.disabledFor)+'s':'LASER · CROUCH',x,y-14,p.disabledFor>0?'#a3dfcf':'#efaaaa');
   }
   for(const p of lab.debris||[]){
     const x=(p.x+.5)*ts-camX,y=(p.y+.5)*ts-camY;

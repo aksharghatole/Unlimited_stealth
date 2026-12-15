@@ -8,7 +8,7 @@ import { AudioEngine } from './audio.js';
 import { render } from './render.js';
 import { Facility, FLOOR_COUNT } from './facility.js';
 import { Guard, SecurityCamera, isHidden, lureNearest, guardRole } from './security.js';
-import { stepTripwire } from './tripwire.js';
+import { stepTripwire, tickTripwires } from './tripwire.js';
 import { stepDebris } from './hazards.js';
 import { decoyTarget } from './decoy.js';
 import { Inventory, nearbyItem, MAX_CHARGES } from './inventory.js';
@@ -179,7 +179,7 @@ function performAction(k){
   }
   if(floor && k==='f'){
     const count=inventory.jam(player,cameras,lab);
-    subtitleEl.textContent=count?'SIGNAL JAMMED — cameras offline for 8 seconds.':inventory.charges?'No active camera in range.':'No jammer cells remaining.';
+    subtitleEl.textContent=count?'SIGNAL JAMMED — nearby security offline for 8 seconds.':inventory.charges?'No active security device in range.':'No jammer cells remaining.';
     if(count){accent('access');audio.playBeep(620,.12,.15);}
     return;
   }
@@ -400,6 +400,7 @@ function loop(now) {
   }
 
   if (floor && !ended) {
+    tickTripwires(lab,dt);
     const wireAlert=stepTripwire(lab,player);
     if(wireAlert){
       lureNearest(guards,wireAlert,lab,Infinity);

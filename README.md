@@ -75,3 +75,5 @@ Sectors 3–5 contain scattered noisy debris. Walking or sprinting onto a marked
 Sectors 4–5 include low laser tripwires. Crouch through marked tiles to avoid triggering a facility-wide guard investigation. Standing up on a beam also triggers it; leaving the tile re-arms it. Tripwires do not block movement or consume equipment.
 
 Sectors 3–5 feature paired ventilation shortcuts between existing hideouts. Crouch on a marked grate and press E (Use on touch) to travel to its partner. The route is reversible and does not unlock the elevator or change objective requirements.
+
+Jammer cells also disable visible nearby laser tripwires for eight seconds. Security override consoles disable all sector lasers for 18 seconds. Offline lasers display a countdown and rearm automatically.

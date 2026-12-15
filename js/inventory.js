@@ -24,10 +24,15 @@ export class Inventory {
  jam(player,cameras,lab){
    if(this.charges<=0)return 0;
    const targets=cameras.filter(c=>!c.disabledFor&&Math.hypot(c.x-player.x,c.y-player.y)<=JAM_RANGE&&clearSight(lab,player,c));
-   if(!targets.length)return 0;
+   const wires=(lab.tripwires||[]).filter(w=>{
+     const p={x:(w.x+.5)*lab.tileSize,y:(w.y+.5)*lab.tileSize};
+     return !w.disabledFor&&Math.hypot(p.x-player.x,p.y-player.y)<=JAM_RANGE&&clearSight(lab,player,p);
+   });
+   if(!targets.length&&!wires.length)return 0;
    this.charges--;
    for(const c of targets)c.disable(JAM_DURATION);
-   return targets.length;
+   for(const w of wires)w.disabledFor=JAM_DURATION;
+   return targets.length+wires.length;
  }
  rememberNote(note){
    if(!note?.id||!note.title||!note.body||this.notes.has(note.id))return false;
