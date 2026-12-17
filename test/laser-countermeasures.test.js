@@ -62,7 +62,7 @@ test('console reports disconnected security without spending override',()=>{
 });
 
  test('full jammer capacity does not block nearby evidence',()=>{
- const cell={type:'cell',x:1,y:1},archive={type:'archive',x:2,y:1};
+ const cell={type:'cell',x:1,y:1},archive={type:'archive',id:'01',x:2,y:1};
  const lab={tileSize:40,isOpaque:()=>false,distanceTo:(_,i)=>i===cell?10:20};
  const p={x:60,y:60},inv=new Inventory();
  assert.equal(nearbyItem([cell,archive],p,lab,52,inv),cell);
@@ -78,4 +78,12 @@ test('console reports disconnected security without spending override',()=>{
  const lab={tileSize:40,isOpaque:()=>false,distanceTo:(_,i)=>i===duplicate?10:20};
  assert.equal(nearbyItem([duplicate,fresh],p,lab,52,inv),fresh);
  assert.equal(nearbyItem([duplicate],p,lab,52,inv),null);
+});
+
+ test('unknown archive cannot obstruct valid evidence',()=>{
+ const inv=new Inventory(),p={x:60,y:60};
+ const invalid={type:'archive',id:'unknown',x:1,y:1},fresh={type:'archive',id:'02',x:2,y:1};
+ const lab={tileSize:40,isOpaque:()=>false,distanceTo:(_,i)=>i===invalid?10:20};
+ assert.equal(nearbyItem([invalid,fresh],p,lab,52,inv),fresh);
+ assert.equal(nearbyItem([invalid],p,lab,52,inv),null);
 });
