@@ -87,3 +87,11 @@ test('console reports disconnected security without spending override',()=>{
  assert.equal(nearbyItem([invalid,fresh],p,lab,52,inv),fresh);
  assert.equal(nearbyItem([invalid],p,lab,52,inv),null);
 });
+
+ test('unsupported pickups cannot obstruct valid cells',()=>{
+ const inv=new Inventory(),p={x:60,y:60};
+ const invalid={type:'unknown',x:1,y:1},cell={type:'cell',x:2,y:1};
+ const lab={tileSize:40,isOpaque:()=>false,distanceTo:(_,i)=>i===invalid?10:20};
+ assert.equal(nearbyItem([null,invalid,cell],p,lab,52,inv),cell);
+ assert.equal(nearbyItem([null,invalid],p,lab,52,inv),null);
+});
