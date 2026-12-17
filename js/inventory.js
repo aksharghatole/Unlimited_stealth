@@ -43,6 +43,6 @@ export class Inventory {
  }
 }
 export function nearbyItem(items,player,lab,range=52,inventory=null){
- return items.filter(i=>!i.collected&&!(i.type==='archive'&&inventory?.records.has(i.id))&&lab.distanceTo(player,i)<=range&&clearSight(lab,player,{x:(i.x+.5)*lab.tileSize,y:(i.y+.5)*lab.tileSize}))
+ return items.filter(i=>!i.collected&&!(i.type==='archive'&&(!ARCHIVE.some(record=>record.id===i.id)||inventory?.records.has(i.id)))&&lab.distanceTo(player,i)<=range&&clearSight(lab,player,{x:(i.x+.5)*lab.tileSize,y:(i.y+.5)*lab.tileSize}))
    .sort((a,b)=>Number(inventory?.charges>=MAX_CHARGES&&a.type==='cell')-Number(inventory?.charges>=MAX_CHARGES&&b.type==='cell')||lab.distanceTo(player,a)-lab.distanceTo(player,b))[0]||null;
 }
