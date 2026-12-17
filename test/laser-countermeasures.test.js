@@ -95,3 +95,11 @@ test('console reports disconnected security without spending override',()=>{
  assert.equal(nearbyItem([null,invalid,cell],p,lab,52,inv),cell);
  assert.equal(nearbyItem([null,invalid],p,lab,52,inv),null);
 });
+
+ test('invalid pickup coordinates never reach distance or visibility checks',()=>{
+ const inv=new Inventory(),p={x:60,y:60},cell={type:'cell',x:2,y:1};
+ const invalid=[{type:'cell',x:NaN,y:1},{type:'cell',x:1,y:Infinity},{type:'cell',x:'1',y:1},{type:'cell'}];
+ const lab={tileSize:40,isOpaque:()=>false,distanceTo:(_,i)=>{assert.equal(i,cell);return 20;}};
+ assert.equal(nearbyItem([...invalid,cell],p,lab,52,inv),cell);
+ assert.equal(nearbyItem(invalid,p,lab,52,inv),null);
+});
