@@ -1,5 +1,6 @@
 // main.js — Game loop and state
 
+import { debrief } from './debrief.js';
 import { IntroDirector, IntroState } from './intro.js';
 import { Lab, SPAWN_TILE, FREE_TILE, DESK_TILE, EXIT_TILE, SCIENTIST_PATH } from './lab.js';
 import { Player } from './player.js';
@@ -311,7 +312,7 @@ director.on('onStep', ({ started, step, completed }) => {
   if (completed === IntroState.SCIENTIST) scientist = null;
 });
 
-function endGame(success) {
+function endGame(success, cause) {
   ended = true;
   accent(success?'access':'danger');
   player.canMove = false;
@@ -321,7 +322,8 @@ function endGame(success) {
   document.body.classList.remove('danger');
   subtitleEl.textContent = success ? inventory.ending() : 'SUBJECT DETECTED — the facility is on lockdown.';
   subtitleBox.style.opacity = 1;
-  objectiveEl.textContent = success ? 'Facility escaped · '+inventory.records.size+'/5 records' : 'Try again';
+  objectiveEl.textContent = debrief({floor, route:lab.route, evidence:inventory.records.size, success, cause});
+  objectiveBox.style.opacity = 1;
   updateTouchControls();
   restartButton.hidden = false;
   restartButton.focus();
@@ -384,7 +386,7 @@ function loop(now) {
     hideTime = player.crouching && !player.moving && !seen ? hideTime + dt : 0;
     if (detectionTime >= 1.25) {
       audio.playAlarm();
-      endGame(false);
+      endGame(false, 'scientist');
     } else if (hideTime >= 1.5) {
       director.registerAction('hide');
     }
@@ -435,7 +437,7 @@ function loop(now) {
     audio.setHeartbeat(0.45 + detectionTime * 0.4);
     if (captured) {
       audio.playAlarm();
-      endGame(false);
+      endGame(false, 'guard');
     } else if (lab.reachedExit(player)) {
       if (floor === FLOOR_COUNT) endGame(true);
       else enterFloor(floor + 1);
