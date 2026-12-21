@@ -203,6 +203,7 @@ export class Facility extends Lab {
       const restored=this.relays.filter(r=>r.active).length;
       return 'E / USE — Restore power relay ('+restored+'/'+this.relays.length+' complete)';
     }
+    if(!this.powered)return 'E / USE — Restore all power relays first';
     if(target.type==='card')return 'E / USE — Take amber access card (quiet route)';
     return 'E / USE — Open maintenance bypass (noisy; alerts security)';
   }
