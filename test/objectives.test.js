@@ -82,5 +82,11 @@ test('objective prompts never advertise an interaction through an opaque wall',(
   if(!lab.canUse(p,target))candidates.push(p);
  }
  assert.ok(candidates.length>0);
- for(const p of candidates)assert.equal(lab.interactionHint(p),lab.hint);
+ for(const p of candidates){
+  const hint=lab.interactionHint(p);
+  // Other objectives may legitimately be visible; the blocked card itself
+  // must never be advertised as usable through an opaque wall.
+  assert.doesNotMatch(hint,/Take amber access card/i);
+  if(hint!==lab.hint)assert.ok(lab.objectiveTargets().some(t=>lab.canUse(p,t)));
+}
 });
