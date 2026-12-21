@@ -193,6 +193,19 @@ export class Facility extends Lab {
   }
   get powered(){return this.relays.every(r=>r.active);}
   get hint(){return objectiveHint(this);}
+  // Give a nearby required interaction a concise, route-aware prompt.
+  // The same canUse rule as E keeps prompts consistent with actual reachability.
+  interactionHint(player){
+    const target=this.objectiveTargets().filter(t=>this.canUse(player,t))
+      .sort((a,b)=>this.distanceTo(player,a)-this.distanceTo(player,b))[0];
+    if(!target)return this.hint;
+    if(target.type==='relay'){
+      const restored=this.relays.filter(r=>r.active).length;
+      return 'E / USE — Restore power relay ('+restored+'/'+this.relays.length+' complete)';
+    }
+    if(target.type==='card')return 'E / USE — Take amber access card (quiet route)';
+    return 'E / USE — Open maintenance bypass (noisy; alerts security)';
+  }
   objectiveTargets(){
     return [
       ...this.relays.filter(r=>!r.active).map(r=>({...r,type:'relay',ref:r})),
