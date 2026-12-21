@@ -57,3 +57,30 @@ test('route hint explains that the maintenance bypass is noisy',()=>{
  assert.match(f.hint,/access card \(quiet\)/i);
  assert.match(f.hint,/maintenance bypass \(noisy\)/i);
 });
+
+
+test('nearby objective prompts explain relay progress and route tradeoffs',()=>{
+ const relayLab=new Facility(42,4);
+ const relay=relayLab.relays[0];
+ assert.match(relayLab.interactionHint(center(relay)),/Restore power relay \(0\/2 complete\)/);
+ relayLab.interact(center(relay));
+ assert.match(relayLab.interactionHint(center(relayLab.relays[1])),/Restore power relay \(1\/2 complete\)/);
+ assert.match(relayLab.interactionHint(center(relayLab.card)),/access card \(quiet route\)/i);
+ const bypassLab=new Facility(42,3);
+ for(const r of bypassLab.relays)bypassLab.interact(center(r));
+ assert.match(bypassLab.interactionHint(center(bypassLab.bypass)),/noisy; alerts security/i);
+ assert.equal(bypassLab.interactionHint(center(bypassLab.spawn)),bypassLab.hint);
+});
+
+test('objective prompts never advertise an interaction through an opaque wall',()=>{
+ const lab=new Facility(42,3);
+ const target=lab.card;
+ const candidates=[];
+ for(let y=0;y<lab.height;y++)for(let x=0;x<lab.width;x++){
+  if(lab.isWall(x,y))continue;
+  const p=center({x,y});
+  if(!lab.canUse(p,target))candidates.push(p);
+ }
+ assert.ok(candidates.length>0);
+ for(const p of candidates)assert.equal(lab.interactionHint(p),lab.hint);
+});
