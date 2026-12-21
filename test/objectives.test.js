@@ -90,3 +90,25 @@ test('objective prompts never advertise an interaction through an opaque wall',(
   if(hint!==lab.hint)assert.ok(lab.objectiveTargets().some(t=>lab.canUse(p,t)));
 }
 });
+
+test('contextual prompts explain power prerequisites before card and bypass use',()=>{
+ const lab=new Facility(42,5);
+ const uniquePosition=type=>{
+  for(let y=0;y<lab.height;y++)for(let x=0;x<lab.width;x++){
+   if(lab.isWall(x,y))continue;
+   const p=center({x,y});
+   const usable=lab.objectiveTargets().filter(t=>lab.canUse(p,t));
+   if(usable.length===1&&usable[0].type===type)return p;
+  }
+  return null;
+ };
+ const cardSpot=uniquePosition('card');
+ const bypassSpot=uniquePosition('bypass');
+ assert.ok(cardSpot,'card has a clear, unambiguous interaction position');
+ assert.ok(bypassSpot,'bypass has a clear, unambiguous interaction position');
+ assert.match(lab.interactionHint(cardSpot),/restore all power relays first/i);
+ assert.match(lab.interactionHint(bypassSpot),/restore all power relays first/i);
+ assert.ok(lab.interact(center(lab.relays[0])).ok);
+ assert.match(lab.interactionHint(cardSpot),/access card \(quiet route\)/i);
+ assert.match(lab.interactionHint(bypassSpot),/noisy; alerts security/i);
+});
