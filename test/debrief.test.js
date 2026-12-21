@@ -11,3 +11,10 @@ test('fresh prologue does not inherit previous route',()=>{
 test('guard capture reports current sector and card route',()=>{
   assert.equal(debrief({floor:3,route:'card',evidence:2,success:false,cause:'guard'}),'Detected by guard · Sector 3 · Access card · 2/5 records');
 });
+test('camera detection is named without exposing hidden patrol information',()=>{
+  assert.equal(debrief({floor:2,route:'card',evidence:1,success:false,cause:'camera'}),'Detected by camera · Sector 2 · Access card · 1/5 records');
+});
+test('invalid evidence counts are bounded and unknown causes stay generic',()=>{
+  assert.equal(debrief({floor:1,route:'unknown',evidence:99,success:false,cause:'unknown'}),'Detected by security · Sector 1 · Not completed · 5/5 records');
+  assert.equal(debrief({floor:0,evidence:-2,success:false}),'Detected by security · Prologue · Not completed · 0/5 records');
+});
