@@ -7,9 +7,9 @@ import { Player } from '../js/player.js';
 const center=p=>({x:(p.x+.5)*40,y:(p.y+.5)*40});
 const key=p=>p.x+','+p.y;
 test('500 seeded sectors validate and complete using the quiet route without resources',()=>{
- for(let seed=0;seed<100;seed++)for(let floor=1;floor<=FLOOR_COUNT;floor++){
+ for(let seed=0;seed<500;seed++)for(let floor=1;floor<=FLOOR_COUNT;floor++){
   const f=new Facility(seed,floor),fresh=new Facility(seed,floor),inv=new Inventory();
-  assert.ok(f.validateObjectives());assert.deepEqual(f.map,fresh.map);
+  assert.ok(f.validateObjectives());\n  const closed=f.reachable();\n  for(const target of [...f.relays,f.card,...(f.bypass?[f.bypass]:[])])assert.ok(f.canReachInteraction(target,closed),`seed ${seed}, floor ${floor}: interaction ${target.x},${target.y}`);\n  assert.deepEqual(f.map,fresh.map);
   assert.equal(f.collect(center(f.spawn)),false);
   if(f.relays.length){
    assert.equal(f.interact(center(f.card)).ok,false);
