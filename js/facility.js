@@ -231,12 +231,25 @@ export class Facility extends Lab {
     if(!this.exitOpen){this.route='bypass';this.openExit();}
     return {ok:true,noisy:true,message:'BYPASS OPEN — maintenance passage unlocked. Security alerted.'};
   }
+  // A reachable floor tile is not enough: E also needs a nearby, unobstructed
+  // interaction position. Validate the actual proximity and sight rule used in play.
+  canReachInteraction(target, reachable) {
+    for (const id of reachable) {
+      const [x,y]=id.split(',').map(Number);
+      if(this.isWall(x,y))continue;
+      const player={x:(x+.5)*this.tileSize,y:(y+.5)*this.tileSize};
+      if(this.canUse(player,target))return true;
+    }
+    return false;
+  }
   // Validate the reachable interaction sequence against hypothetical door states.
-  // This checks geometry and prerequisites, not enemy timing or fairness.
+  // This checks geometry and prerequisites, not enemy timing or stealth fairness.
   validateObjectives(){
     const closed=this.reachable();
     const has=(set,p)=>set.has(key(p));
+    const required=[...this.relays,this.card,...(this.bypass?[this.bypass]:[])];
     if(!this.relays.every(r=>has(closed,r))||!has(closed,this.card)||!this.items.every(i=>has(closed,i)))return false;
+    if(!required.every(target=>this.canReachInteraction(target,closed)))return false;
     if(has(closed,this.exit))return false;
     const authorized=this.reachable(this.spawn,{exit:true});
     if(!has(authorized,this.exit))return false;
