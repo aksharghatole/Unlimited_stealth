@@ -257,6 +257,18 @@ export class Facility extends Lab {
       if(!has(closed,this.bypass)||has(closed,this.bypass.gate))return false;
       const alternate=this.reachable(this.spawn,{exit:true,bypass:true});
       if(!has(alternate,this.exit)||!has(alternate,this.bypass.gate))return false;
+      // The maintenance gate must connect two walkable sides and create a
+      // strictly shorter route; otherwise it is only a noisy interaction.
+      const gate=this.bypass.gate;
+      const sides=[
+        [{x:gate.x-1,y:gate.y},{x:gate.x+1,y:gate.y}],
+        [{x:gate.x,y:gate.y-1},{x:gate.x,y:gate.y+1}]
+      ].filter(([a,b])=>!this.isWall(a.x,a.y)&&!this.isWall(b.x,b.y));
+      if(sides.length!==1)return false;
+      const [a,b]=sides[0];
+      const detour=this.routeDistance(a,b);
+      const shortcut=this.routeDistance(a,b,{bypass:true});
+      if(shortcut!==2||detour<=shortcut)return false;
     }
     return true;
   }
@@ -264,6 +276,23 @@ export class Facility extends Lab {
     return Math.hypot(player.x-(tile.x+.5)*this.tileSize,player.y-(tile.y+.5)*this.tileSize);
   }
   reachedExit(player) { return this.exitOpen && this.distanceTo(player,this.exit)<22; }
+  // Shortest tile path with hypothetical doors opened for generator validation.
+  routeDistance(from,to,doors={}) {
+    const goal=key(to),distance=new Map([[key(from),0]]),queue=[from];
+    for(let i=0;i<queue.length;i++){
+      const p=queue[i],steps=distance.get(key(p));
+      if(key(p)===goal)return steps;
+      for(const next of [{x:p.x+1,y:p.y},{x:p.x-1,y:p.y},{x:p.x,y:p.y+1},{x:p.x,y:p.y-1}]){
+        const id=key(next);
+        const hypothetical=(doors.exit&&id===key(this.exit))||
+          (doors.bypass&&this.bypass&&id===key(this.bypass.gate));
+        if(!distance.has(id)&&(hypothetical||!this.isWall(next.x,next.y))){
+          distance.set(id,steps+1);queue.push(next);
+        }
+      }
+    }
+    return Infinity;
+  }
   // Reachability utility for generation regression tests.
   reachable(from=this.spawn,doors={}) {
     const seen=new Set([key(from)]),queue=[from];
