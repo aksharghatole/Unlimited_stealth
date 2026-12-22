@@ -453,6 +453,9 @@ function loop(now) {
     player.shadow = 100 - player.vis;
   }
 
+  // Contextual objective prompt mirrors the same proximity and sight checks as E.
+  if(floor)objectiveEl.textContent=lab.interactionHint(player);
+
   // HUD
   visEl.textContent = Math.round(player.vis) + '%';
   shadowEl.textContent = Math.round(player.shadow) + '%';
