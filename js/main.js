@@ -1,6 +1,6 @@
 // main.js — Game loop and state
 
-import { debrief } from './debrief.js';
+import { debrief, detectionCause } from './debrief.js';
 import { IntroDirector, IntroState } from './intro.js';
 import { Lab, SPAWN_TILE, FREE_TILE, DESK_TILE, EXIT_TILE, SCIENTIST_PATH } from './lab.js';
 import { Player } from './player.js';
@@ -420,7 +420,9 @@ function loop(now) {
     }
     lureCooldown=Math.max(0,lureCooldown-dt);
     if(lurePulse && (lurePulse.time-=dt)<=0) lurePulse=null;
+    let cameraAlert=false;
     for(const camera of cameras) if(camera.tick(dt,player,lab)) {
+      cameraAlert=true;
       lureNearest(guards,player,lab,Infinity);
       audio.playBeep(850,.1,.12);
     }
@@ -437,7 +439,7 @@ function loop(now) {
     audio.setHeartbeat(0.45 + detectionTime * 0.4);
     if (captured) {
       audio.playAlarm();
-      endGame(false, 'guard');
+      endGame(false, detectionCause({cameraAlert,guardCaptured:captured}));
     } else if (lab.reachedExit(player)) {
       if (floor === FLOOR_COUNT) endGame(true);
       else enterFloor(floor + 1);
