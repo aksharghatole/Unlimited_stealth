@@ -70,7 +70,7 @@ test('nearby objective prompts explain relay progress and route tradeoffs',()=>{
  const bypassLab=new Facility(42,3);
  for(const r of bypassLab.relays)bypassLab.interact(center(r));
  assert.match(bypassLab.interactionHint(center(bypassLab.bypass)),/noisy; alerts security/i);
- assert.equal(bypassLab.interactionHint(center(bypassLab.spawn)),bypassLab.hint);
+ assert.match(bypassLab.interactionHint(center(bypassLab.spawn)),/Open maintenance bypass \(noisy; alerts security\)/i);
 });
 
 test('objective prompts never advertise an interaction through an opaque wall',()=>{
