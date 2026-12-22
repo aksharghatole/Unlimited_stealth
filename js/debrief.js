@@ -8,3 +8,12 @@ export function debrief({floor, route, evidence, success, cause}) {
   const outcome = success ? 'Escaped' : 'Detected by '+source;
   return outcome+' · '+sector+' · '+access+' · '+recordCount+'/5 records';
 }
+
+/**
+ * Attribute a capture to the camera only when its alert directly coincides
+ * with the guard capture; otherwise the guard is the observed cause.
+ */
+export function detectionCause({cameraAlert, guardCaptured}) {
+  if (!guardCaptured) return null;
+  return cameraAlert ? 'camera' : 'guard';
+}
