@@ -65,6 +65,7 @@ test('nearby objective prompts explain relay progress and route tradeoffs',()=>{
  assert.match(relayLab.interactionHint(center(relay)),/Restore power relay \(0\/2 complete\)/);
  relayLab.interact(center(relay));
  assert.match(relayLab.interactionHint(center(relayLab.relays[1])),/Restore power relay \(1\/2 complete\)/);
+ relayLab.interact(center(relayLab.relays[1]));
  assert.match(relayLab.interactionHint(center(relayLab.card)),/access card \(quiet route\)/i);
  const bypassLab=new Facility(42,3);
  for(const r of bypassLab.relays)bypassLab.interact(center(r));
@@ -111,4 +112,19 @@ test('contextual prompts explain power prerequisites before card and bypass use'
  assert.ok(lab.interact(center(lab.relays[0])).ok);
  assert.match(lab.interactionHint(cardSpot),/access card \(quiet route\)/i);
  assert.match(lab.interactionHint(bypassSpot),/noisy; alerts security/i);
+});
+
+
+test('opening a bypass after quiet authorization keeps the chosen route but still reports noise',()=>{
+ const lab=new Facility(73,5);
+ for(const relay of lab.relays)assert.equal(lab.interact(center(relay)).ok,true);
+ assert.equal(lab.interact(center(lab.card)).ok,true);
+ assert.equal(lab.route,'card');
+ const result=lab.interact(center(lab.bypass));
+ assert.equal(result.ok,true);
+ assert.equal(result.noisy,true);
+ assert.equal(lab.bypass.active,true);
+ assert.equal(lab.route,'card');
+ assert.equal(lab.exitOpen,true);
+ assert.equal(lab.interact(center(lab.bypass)),null,'an opened bypass cannot be triggered twice');
 });
