@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { Inventory,nearbyItem,MAX_CHARGES,JAM_DURATION,ARCHIVE } from '../js/inventory.js';
 import { SecurityCamera } from '../js/security.js';
 import { Facility } from '../js/facility.js';
+import { useAnnex } from '../js/annex.js';
 const center=p=>({x:(p.x+.5)*40,y:(p.y+.5)*40});
 test('cell capacity and one-time pickups',()=>{
  const i=new Inventory(),a={type:'cell'},b={type:'cell'},c={type:'cell'};
@@ -34,5 +35,35 @@ test('optional items are reachable and distinct across 250 generated sectors',()
    assert.notDeepEqual({x:item.x,y:item.y},f.card);
    assert.equal(nearbyItem(f.items,center(item),f),item);
   }
+ }
+});
+
+
+test('500 seeded sectors keep optional archive and supply pickups outside progression costs',()=>{
+ for(let seed=0;seed<500;seed++)for(let floor=1;floor<=5;floor++){
+  const lab=new Facility(seed,floor),inventory=new Inventory(),reachable=lab.reachable();
+  const relays=lab.relays.map(r=>r.active),initialCharges=inventory.charges;
+  const archive=lab.items.find(item=>item.type==='archive');
+  const cell=lab.items.find(item=>item.type==='cell');
+  assert.ok(reachable.has(archive.x+','+archive.y),`archive reachable: ${seed}/${floor}`);
+  assert.ok(reachable.has(cell.x+','+cell.y),`cell reachable: ${seed}/${floor}`);
+  assert.equal(inventory.read(archive),true);
+  assert.equal(inventory.charges,initialCharges);
+  assert.equal(inventory.collectCell(cell),true);
+  assert.equal(inventory.charges,initialCharges+1);
+  if(lab.annex){
+   const approach={x:(lab.annex.approach.x+.5)*lab.tileSize,y:(lab.annex.approach.y+.5)*lab.tileSize};
+   assert.ok(lab.canUse(approach,lab.annex.approach,24));
+   assert.ok(useAnnex(lab,approach)?.ok);
+   const supply=lab.annex.supply;
+   assert.ok(lab.reachable().has(supply.x+','+supply.y),`annex supply reachable: ${seed}/${floor}`);
+   assert.equal(inventory.collectCell(supply),true);
+  }
+  assert.ok(inventory.charges<=MAX_CHARGES);
+  assert.equal(lab.exitOpen,false);
+  assert.equal(lab.route,null);
+  assert.equal(lab.keycardTaken,false);
+  assert.deepEqual(lab.relays.map(r=>r.active),relays);
+  assert.equal(inventory.records.size,1);
  }
 });
