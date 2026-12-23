@@ -28,18 +28,20 @@ test('500 seeded sectors validate and complete using the quiet route without res
  }
 });
 test('both bypass sectors open a real shortcut, without spending a jammer cell',()=>{
- for(let seed=0;seed<100;seed++)for(const floor of [3,5]){
+ for(let seed=0;seed<500;seed++)for(const floor of [3,5]){
   const f=new Facility(seed,floor),g=f.bypass.gate,inv=new Inventory();
   const horizontal=f.isWall(g.x,g.y-1)&&f.isWall(g.x,g.y+1);
   const a=horizontal?{x:g.x-1,y:g.y}:{x:g.x,y:g.y-1};
   const b=horizontal?{x:g.x+1,y:g.y}:{x:g.x,y:g.y+1};
   const p=new Player(center(g).x,center(g).y);
-  assert.ok(p._collides(p.x,p.y,f));assert.equal(clearSight(f,center(a),center(b)),false);
+  assert.ok(p._collides(p.x,p.y,f),`closed bypass must collide at seed ${seed}/${floor}`);
+  assert.equal(clearSight(f,center(a),center(b)),false,`closed bypass must block sight at seed ${seed}/${floor}`);
   const before=findRoute(f,a,b).length;assert.ok(before>3);
   for(const r of f.relays)assert.ok(f.interact(center(r)).ok);
   const result=f.interact(center(f.bypass));assert.ok(result.ok&&result.noisy);
   assert.equal(f.route,'bypass');assert.equal(f.keycardTaken,false);assert.equal(inv.charges,1);
-  assert.equal(p._collides(p.x,p.y,f),false);assert.ok(clearSight(f,center(a),center(b)));
+  assert.equal(p._collides(p.x,p.y,f),false);
+  assert.ok(clearSight(f,center(a),center(b)),`opened bypass must restore sight at seed ${seed}/${floor}`);
   assert.equal(findRoute(f,a,b).length,3);assert.ok(f.reachedExit(center(f.exit)));
  }
 });
@@ -50,10 +52,8 @@ test('research grid requires both feeds, no remote interaction, and no duplicate
  assert.ok(f.interact(center(f.relays[1])).ok);assert.ok(f.collect(center(f.card)));
  assert.equal(f.collect(center(f.card)),false);
 });
-
-
 test('route hint explains that the maintenance bypass is noisy',()=>{
  const f=new Facility(42,3);
- assert.match(f.hint,/access card \(quiet\)/i);
- assert.match(f.hint,/maintenance bypass \(noisy\)/i);
+ assert.match(f.hint,/access card \\(quiet\\)/i);
+ assert.match(f.hint,/maintenance bypass \\(noisy\\)/i);
 });
