@@ -57,3 +57,15 @@ test('route hint explains that the maintenance bypass is noisy',()=>{
  assert.match(f.hint,/access card \(quiet\)/i);
  assert.match(f.hint,/maintenance bypass \(noisy\)/i);
 });
+
+test('500 seeded maintenance bypasses are validated as genuine shorter routes',()=>{
+ for(let seed=0;seed<500;seed++)for(const floor of [3,5]){
+  const f=new Facility(seed,floor),g=f.bypass.gate;
+  const horizontal=!f.isWall(g.x-1,g.y)&&!f.isWall(g.x+1,g.y);
+  const a=horizontal?{x:g.x-1,y:g.y}:{x:g.x,y:g.y-1};
+  const b=horizontal?{x:g.x+1,y:g.y}:{x:g.x,y:g.y+1};
+  assert.ok(f.validateObjectives(),`seed ${seed}, floor ${floor}`);
+  assert.ok(f.routeDistance(a,b)>2,`closed gate must require a detour: ${seed}/${floor}`);
+  assert.equal(f.routeDistance(a,b,{bypass:true}),2,`open gate must connect adjacent rooms: ${seed}/${floor}`);
+ }
+});
