@@ -1,6 +1,6 @@
 // main.js — Game loop and state
 
-import { debrief, detectionCause } from './debrief.js';
+import { debrief, detectionCause, detectionAlertExpired } from './debrief.js';
 import { IntroDirector, IntroState } from './intro.js';
 import { Lab, SPAWN_TILE, FREE_TILE, DESK_TILE, EXIT_TILE, SCIENTIST_PATH } from './lab.js';
 import { Player } from './player.js';
@@ -49,6 +49,7 @@ let journalOpen=false;
 let journalReturnFocus=null;
 let guards = [];
 let cameras = [];
+let cameraAlertPending = false;
 let lureCooldown = 0;
 let lurePulse = null;
 const statusEl = document.getElementById('hud-status');
@@ -333,6 +334,7 @@ function enterFloor(number) {
   floor = number;
   document.getElementById('journal-open').hidden=false;
   accent('access'); wasChasing=false;
+  cameraAlertPending=false;
   lab = new Facility(runSeed, floor);
   player.x = (lab.spawn.x + .5) * lab.tileSize;
   player.y = (lab.spawn.y + .5) * lab.tileSize;
@@ -423,6 +425,7 @@ function loop(now) {
     let cameraAlert=false;
     for(const camera of cameras) if(camera.tick(dt,player,lab)) {
       cameraAlert=true;
+      cameraAlertPending=true;
       lureNearest(guards,player,lab,Infinity);
       audio.playBeep(850,.1,.12);
     }
@@ -439,11 +442,12 @@ function loop(now) {
     audio.setHeartbeat(0.45 + detectionTime * 0.4);
     if (captured) {
       audio.playAlarm();
-      endGame(false, detectionCause({cameraAlert,guardCaptured:captured}));
+      endGame(false, detectionCause({cameraAlert:cameraAlertPending,guardCaptured:captured}));
     } else if (lab.reachedExit(player)) {
       if (floor === FLOOR_COUNT) endGame(true);
       else enterFloor(floor + 1);
     }
+    if (!captured && detectionAlertExpired({chasing,searching,detectionTime})) cameraAlertPending=false;
   }
 
   alertEl.textContent = Math.round(detectionTime / 1.25 * 100) + '%';
