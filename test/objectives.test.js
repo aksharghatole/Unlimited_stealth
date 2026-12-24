@@ -69,3 +69,28 @@ test('500 seeded maintenance bypasses are validated as genuine shorter routes',(
   assert.equal(f.routeDistance(a,b,{bypass:true}),2,`open gate must connect adjacent rooms: ${seed}/${floor}`);
  }
 });
+
+
+test('500 seeded sectors start fresh after completed objective routes',()=>{
+ for(let seed=0;seed<500;seed++)for(let floor=1;floor<=FLOOR_COUNT;floor++){
+  const completed=new Facility(seed,floor);
+  for(const relay of completed.relays)assert.ok(completed.interact(center(relay)).ok);
+  if(completed.bypass){
+   const result=completed.interact(center(completed.bypass));
+   assert.ok(result.ok&&result.noisy,'bypass completion seed='+seed+' floor='+floor);
+   assert.equal(completed.route,'bypass');
+  }else{
+   assert.ok(completed.interact(center(completed.card)).ok);
+   assert.equal(completed.route,'card');
+  }
+  assert.equal(completed.exitOpen,true);
+  assert.equal(completed.relays.every(r=>r.active),true);
+  const restarted=new Facility(seed,floor);
+  assert.equal(restarted.exitOpen,false,'exit reset seed='+seed+' floor='+floor);
+  assert.equal(restarted.keycardTaken,false,'card reset seed='+seed+' floor='+floor);
+  assert.equal(restarted.route,null,'route reset seed='+seed+' floor='+floor);
+  assert.equal(restarted.relays.every(r=>!r.active),true,'relay reset seed='+seed+' floor='+floor);
+  if(restarted.bypass)assert.equal(restarted.bypass.active,false,'bypass reset seed='+seed+' floor='+floor);
+  assert.deepEqual(restarted.map,new Facility(seed,floor).map);
+ }
+});
