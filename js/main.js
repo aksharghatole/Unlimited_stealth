@@ -422,9 +422,7 @@ function loop(now) {
     }
     lureCooldown=Math.max(0,lureCooldown-dt);
     if(lurePulse && (lurePulse.time-=dt)<=0) lurePulse=null;
-    let cameraAlert=false;
     for(const camera of cameras) if(camera.tick(dt,player,lab)) {
-      cameraAlert=true;
       cameraAlertPending=true;
       lureNearest(guards,player,lab,Infinity);
       audio.playBeep(850,.1,.12);
