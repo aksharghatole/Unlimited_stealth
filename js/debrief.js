@@ -10,10 +10,19 @@ export function debrief({floor, route, evidence, success, cause}) {
 }
 
 /**
- * Attribute a capture to the camera only when its alert directly coincides
- * with the guard capture; otherwise the guard is the observed cause.
+ * Attribute a capture to a camera when its alert is still driving an active
+ * security search, even if the guard reaches the player on a later frame.
  */
 export function detectionCause({cameraAlert, guardCaptured}) {
   if (!guardCaptured) return null;
   return cameraAlert ? 'camera' : 'guard';
+}
+
+
+/**
+ * Keep a camera-originated alert attributable while security is pursuing or
+ * searching. Once both have settled, a later unrelated capture is a guard event.
+ */
+export function detectionAlertExpired({chasing, searching, detectionTime}) {
+  return !chasing && !searching && (!Number.isFinite(detectionTime) || detectionTime <= 0.25);
 }

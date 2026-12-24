@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { debrief } from '../js/debrief.js';
+import { debrief, detectionCause, detectionAlertExpired } from '../js/debrief.js';
 test('escape reports actual route and evidence',()=>{
   assert.equal(debrief({floor:5,route:'bypass',evidence:4,success:true}),'Escaped · Sector 5 · Maintenance bypass · 4/5 records');
 });
@@ -17,4 +17,17 @@ test('camera detection is named without exposing hidden patrol information',()=>
 test('invalid evidence counts are bounded and unknown causes stay generic',()=>{
   assert.equal(debrief({floor:1,route:'unknown',evidence:99,success:false,cause:'unknown'}),'Detected by security · Sector 1 · Not completed · 5/5 records');
   assert.equal(debrief({floor:0,evidence:-2,success:false}),'Detected by security · Prologue · Not completed · 0/5 records');
+});
+
+
+test('camera-originated searches remain attributable until security settles',()=>{
+  assert.equal(detectionAlertExpired({chasing:false,searching:true,detectionTime:0}),false);
+  assert.equal(detectionCause({cameraAlert:true,guardCaptured:true}),'camera');
+  assert.equal(detectionAlertExpired({chasing:true,searching:false,detectionTime:1.25}),false);
+  assert.equal(detectionAlertExpired({chasing:false,searching:false,detectionTime:0}),true);
+  assert.equal(detectionCause({cameraAlert:false,guardCaptured:true}),'guard');
+});
+
+test('a camera alert without a guard capture does not produce a detection cause',()=>{
+  assert.equal(detectionCause({cameraAlert:true,guardCaptured:false}),null);
 });
