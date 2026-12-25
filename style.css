@@ -151,7 +151,7 @@ canvas { image-rendering:auto; }
 .hud-item span { display:block; margin-top:4px; font-size:13px; font-weight:bold; color:#d0e6df; }
 #objective-box { padding:10px 14px; max-width:43%; background:rgba(9,18,23,.84); border-right:2px solid #80ab9e; }
 #objective-label { color:#91b4aa; }
-#objective-text { color:#d6e9e1; text-shadow:none; }
+#objective-text { color:#d6e9e1; text-shadow:none; white-space:pre-line; line-height:1.55; }
 #subtitle-text { color:#cedfd8; border-left-color:#78a59a; background:rgba(8,16,21,.90); text-shadow:none; font-size:14px; letter-spacing:.5px; }
 #game-actions { width:min(90vw,470px); text-align:center; }
 #title-panel { background:rgba(7,14,19,.92); border:1px solid #405b5e; padding:30px 20px; box-shadow:0 0 50px #0009; }
@@ -164,7 +164,7 @@ canvas { image-rendering:auto; }
 #game-actions button:hover { background:#254740; }
 [hidden] { display:none!important; }
 .danger #vignette { box-shadow:inset 0 0 85px rgba(190,54,42,.26); }
-@media(max-width:650px){#hud{top:10px;left:10px;grid-template-columns:repeat(2,minmax(54px,1fr));}.hud-item{padding:4px 6px;font-size:8px;}.hud-item span{font-size:11px;}#objective-box{top:10px;right:10px;padding:7px;}#subtitle-box{width:90%;bottom:25px;}#subtitle-text{font-size:12px;}}
+@media(max-width:650px){#hud{top:10px;left:10px;grid-template-columns:repeat(2,minmax(54px,1fr));}.hud-item{padding:4px 6px;font-size:8px;}.hud-item span{font-size:11px;}#objective-box{top:10px;right:10px;padding:7px;}#objective-text{font-size:11px;}#subtitle-box{width:90%;bottom:25px;}#subtitle-text{font-size:12px;}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;}}
 
 #touch-controls { display:none; }
@@ -203,6 +203,7 @@ canvas { image-rendering:auto; }
  .hud-item {padding:4px;letter-spacing:0;font-size:8px;}
  .hud-item span {font-size:10px;margin-top:2px;}
  #objective-box {max-width:40%;}
+ #objective-text {font-size:10px;overflow-wrap:anywhere;}
  @media(orientation:portrait){canvas{width:100vw;height:auto;max-height:65vh;} }
  @media(orientation:landscape) and (max-height:450px){#subtitle-box{bottom:12px;width:42%;} #subtitle-text{padding:5px 8px;font-size:10px;} #hud{grid-template-columns:repeat(5,minmax(42px,1fr));} .touch-dpad{grid-template-rows:repeat(2,44px);}}
 }
