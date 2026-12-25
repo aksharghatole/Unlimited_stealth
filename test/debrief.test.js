@@ -47,3 +47,12 @@ test('camera-originated searches remain attributable until security settles',()=
 test('a camera alert without a guard capture does not produce a detection cause',()=>{
   assert.equal(detectionCause({cameraAlert:true,guardCaptured:false}),null);
 });
+
+test('a successful run omits detection and the next failed run uses only its own cause',()=>{
+  const escaped=debriefDetails({floor:5,route:'bypass',evidence:4,success:true,cause:'camera'});
+  const detected=debriefDetails({floor:2,route:'card',evidence:1,success:false,cause:'guard'});
+  assert.equal(escaped.detection,null);
+  assert.equal(detected.detection,'guard');
+  assert.doesNotMatch(debrief({floor:5,route:'bypass',evidence:4,success:true,cause:'camera'}),/DETECTION/);
+  assert.match(debrief({floor:2,route:'card',evidence:1,success:false,cause:'guard'}),/DETECTION · guard/);
+});
