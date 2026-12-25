@@ -4,6 +4,7 @@ import { Facility,FLOOR_COUNT } from '../js/facility.js';
 import { clearSight,findRoute,sees } from '../js/security.js';
 import { Inventory } from '../js/inventory.js';
 import { Player } from '../js/player.js';
+import { Guard } from '../js/security.js';
 const center=p=>({x:(p.x+.5)*40,y:(p.y+.5)*40});
 const key=p=>p.x+','+p.y;
 test('500 seeded sectors validate and complete using the quiet route without resources',()=>{
@@ -124,5 +125,24 @@ test('guard pathfinding cannot cross a sealed bypass and uses it once opened acr
   const opened=findRoute(f,a,b);
   assert.equal(opened.length,3,`guard should use opened shortcut: ${seed}/${floor}`);
   assert.ok(opened.some(p=>p.x===gate.x&&p.y===gate.y),`guard route omitted open gate: ${seed}/${floor}`);
+ }
+});
+
+test('guard movement selects an opened maintenance gate as its next waypoint across 500 seeds',()=>{
+ for(let seed=0;seed<500;seed++)for(const floor of [3,5]){
+  const f=new Facility(seed,floor),gate=f.bypass.gate;
+  const horizontal=f.isWall(gate.x,gate.y-1)&&f.isWall(gate.x,gate.y+1);
+  const a=horizontal?{x:gate.x-1,y:gate.y}:{x:gate.x,y:gate.y-1};
+  const b=horizontal?{x:gate.x+1,y:gate.y}:{x:gate.x,y:gate.y+1};
+  for(const relay of f.relays)assert.ok(f.interact(center(relay)).ok);
+  assert.ok(f.interact(center(f.bypass)).ok);
+  const guard=new Guard([a,b],floor);
+  guard.goal=b;
+  guard.moveToGoal(0,f,guard.speed);
+  assert.deepEqual(
+   {x:Math.floor(guard.waypoint.x/40),y:Math.floor(guard.waypoint.y/40)},
+   gate,
+   `guard next waypoint should be the open gate: ${seed}/${floor}`
+  );
  }
 });
