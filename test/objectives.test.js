@@ -54,8 +54,8 @@ test('research grid requires both feeds, no remote interaction, and no duplicate
 });
 test('route hint explains that the maintenance bypass is noisy',()=>{
  const f=new Facility(42,3);
- assert.match(f.hint,/access card \\(quiet\\)/i);
- assert.match(f.hint,/maintenance bypass \\(noisy\\)/i);
+ assert.match(f.hint,/access card \(quiet\)/i);
+ assert.match(f.hint,/maintenance bypass \(noisy\)/i);
 });
 test('500 seeded maintenance bypasses are validated as genuine shorter routes',()=>{
  for(let seed=0;seed<500;seed++)for(const floor of [3,5]){
