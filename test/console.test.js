@@ -39,7 +39,9 @@ test('security override expires and cameras resume detection without resetting t
   assert.equal(result.noisy,true);
   for(const camera of cameras){
    assert.equal(camera.disabledFor,OVERRIDE_DURATION);
-   const target={x:camera.x,y:camera.y+20,crouching:false};
+   // Keep the simulated player inside the camera's tile so generated cover
+   // cannot accidentally turn this timer test into a line-of-sight test.
+   const target={x:camera.x,y:camera.y+10,crouching:false};
    assert.equal(camera.tick(2,target,f),false,'disabled camera must not detect during override');
    assert.equal(camera.disabledFor,OVERRIDE_DURATION-2);
    assert.equal(camera.tick(OVERRIDE_DURATION-2,target,f),false,'override should expire without an alert on the expiry tick');
