@@ -1,12 +1,26 @@
 // Summarize only information the player has already encountered.
-export function debrief({floor, route, evidence, success, cause}) {
+export function debriefDetails({floor, route, evidence, success, cause}) {
   const sectorNumber = Number.isInteger(floor) && floor > 0 ? floor : 0;
   const recordCount = Number.isFinite(evidence) ? Math.max(0, Math.min(5, Math.floor(evidence))) : 0;
-  const sector = sectorNumber ? 'Sector '+sectorNumber : 'Prologue';
-  const access = route === 'card' ? 'Access card' : route === 'bypass' ? 'Maintenance bypass' : 'Not completed';
   const source = cause === 'guard' ? 'guard' : cause === 'camera' ? 'camera' : cause === 'scientist' ? 'scientist' : 'security';
-  const outcome = success ? 'Escaped' : 'Detected by '+source;
-  return outcome+' · '+sector+' · '+access+' · '+recordCount+'/5 records';
+  return {
+    outcome: success ? 'Escaped' : 'Detected by '+source,
+    sector: sectorNumber ? 'Sector '+sectorNumber : 'Prologue',
+    route: route === 'card' ? 'Access card' : route === 'bypass' ? 'Maintenance bypass' : 'Not completed',
+    evidence: recordCount+'/5 records',
+    detection: success ? null : source
+  };
+}
+
+export function debrief(run) {
+  const details = debriefDetails(run);
+  const lines = [
+    details.outcome+' · '+details.sector,
+    'ROUTE TAKEN · '+details.route,
+    'EVIDENCE · '+details.evidence
+  ];
+  if (details.detection) lines.push('DETECTION · '+details.detection);
+  return lines.join('\n');
 }
 
 /**
@@ -17,7 +31,6 @@ export function detectionCause({cameraAlert, guardCaptured}) {
   if (!guardCaptured) return null;
   return cameraAlert ? 'camera' : 'guard';
 }
-
 
 /**
  * Keep a camera-originated alert attributable while security is pursuing or
