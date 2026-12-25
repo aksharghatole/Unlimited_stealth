@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Facility,FLOOR_COUNT } from '../js/facility.js';
-import { clearSight,findRoute } from '../js/security.js';
+import { clearSight,findRoute,sees } from '../js/security.js';
 import { Inventory } from '../js/inventory.js';
 import { Player } from '../js/player.js';
 const center=p=>({x:(p.x+.5)*40,y:(p.y+.5)*40});
@@ -70,7 +70,6 @@ test('500 seeded maintenance bypasses are validated as genuine shorter routes',(
  }
 });
 
-
 test('500 seeded sectors start fresh after completed objective routes',()=>{
  for(let seed=0;seed<500;seed++)for(let floor=1;floor<=FLOOR_COUNT;floor++){
   const completed=new Facility(seed,floor);
@@ -92,5 +91,24 @@ test('500 seeded sectors start fresh after completed objective routes',()=>{
   assert.equal(restarted.relays.every(r=>!r.active),true,'relay reset seed='+seed+' floor='+floor);
   if(restarted.bypass)assert.equal(restarted.bypass.active,false,'bypass reset seed='+seed+' floor='+floor);
   assert.deepEqual(restarted.map,new Facility(seed,floor).map);
+ }
+});
+
+test('guards and cameras respect closed and opened maintenance-gate visibility across 500 seeds',()=>{
+ for(let seed=0;seed<500;seed++)for(const floor of [3,5]){
+  const f=new Facility(seed,floor),gate=f.bypass.gate;
+  const horizontal=f.isWall(gate.x,gate.y-1)&&f.isWall(gate.x,gate.y+1);
+  const a=horizontal?{x:gate.x-1,y:gate.y}:{x:gate.x,y:gate.y-1};
+  const b=horizontal?{x:gate.x+1,y:gate.y}:{x:gate.x,y:gate.y+1};
+  const origin=center(a),target=center(b);
+  const heading=Math.atan2(target.y-origin.y,target.x-origin.x);
+  const guard={...origin,heading,crouching:false};
+  const camera={...origin,heading,crouching:false};
+  assert.equal(sees(guard,target,f,220,.6),false,`guard sees through closed gate: ${seed}/${floor}`);
+  assert.equal(sees(camera,target,f,190,.45),false,`camera sees through closed gate: ${seed}/${floor}`);
+  for(const relay of f.relays)assert.ok(f.interact(center(relay)).ok);
+  assert.ok(f.interact(center(f.bypass)).ok);
+  assert.equal(sees(guard,target,f,220,.6),true,`guard cannot see through opened gate: ${seed}/${floor}`);
+  assert.equal(sees(camera,target,f,190,.45),true,`camera cannot see through opened gate: ${seed}/${floor}`);
  }
 });
