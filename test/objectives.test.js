@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Facility,FLOOR_COUNT } from '../js/facility.js';
-import { clearSight,findRoute,sees } from '../js/security.js';
+import { clearSight,findRoute,sees,lureNearest } from '../js/security.js';
 import { Inventory } from '../js/inventory.js';
 import { Player } from '../js/player.js';
 import { Guard } from '../js/security.js';
@@ -144,5 +144,27 @@ test('guard movement selects an opened maintenance gate as its next waypoint acr
    gate,
    `guard next waypoint should be the open gate: ${seed}/${floor}`
   );
+ }
+});
+
+
+test('noisy bypass alerts the nearest reachable guard across 500 seeds',()=>{
+ for(let seed=0;seed<500;seed++)for(const floor of [3,5]){
+  const f=new Facility(seed,floor),gate=f.bypass.gate;
+  for(const relay of f.relays)assert.ok(f.interact(center(relay)).ok);
+  const result=f.interact(center(f.bypass));
+  assert.ok(result.ok&&result.noisy,`bypass must announce noise: ${seed}/${floor}`);
+  const horizontal=f.isWall(gate.x,gate.y-1)&&f.isWall(gate.x,gate.y+1);
+  const nearTile=horizontal?{x:gate.x-1,y:gate.y}:{x:gate.x,y:gate.y-1};
+  const makeGuard=tile=>({
+   x:(tile.x+.5)*f.tileSize,y:(tile.y+.5)*f.tileSize,state:'PATROL',goal:null,
+   investigate(point,lab){this.state='SEARCH';this.goal={x:Math.floor(point.x/lab.tileSize),y:Math.floor(point.y/lab.tileSize)};}
+  });
+  const guards=[makeGuard(nearTile),makeGuard(f.spawn)];
+  const distances=guards.map(g=>Math.hypot(g.x-center(f.bypass).x,g.y-center(f.bypass).y));
+  const nearest=distances[0]<=distances[1]?0:1;
+  assert.equal(lureNearest(guards,center(f.bypass),f,Infinity),true,`noise should reach a guard: ${seed}/${floor}`);
+  assert.equal(guards[nearest].state,'SEARCH',`nearest guard should investigate: ${seed}/${floor}`);
+  assert.equal(guards.filter(g=>g.state==='SEARCH').length,1,`one guard should respond to one noise event: ${seed}/${floor}`);
  }
 });
