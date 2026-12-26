@@ -55,3 +55,26 @@ test('generated hideouts and cameras never block required routes',()=>{
   for(const p of [...f.hideouts,...f.cameras])assert.ok(seen.has(p.x+','+p.y));
  }
 });
+
+test('guard abandons a stale waypoint when new noise changes its investigation target',()=>{
+ const a=arena(),g=new Guard([{x:2,y:1},{x:2,y:2}],1);
+ g.state='SEARCH';
+ g.goal={x:1,y:1};
+ g.moveToGoal(0,a,g.speed);
+ assert.deepEqual(
+  {x:Math.floor(g.waypoint.x/40),y:Math.floor(g.waypoint.y/40)},
+  {x:1,y:1}
+ );
+
+ g.investigate(center({x:2,y:3}),a);
+ assert.equal(g.state,'SEARCH');
+ assert.deepEqual(g.goal,{x:2,y:3});
+ assert.equal(g.waypoint,null,'a previous route must not delay the new investigation');
+
+ g.moveToGoal(0,a,g.speed);
+ assert.deepEqual(
+  {x:Math.floor(g.waypoint.x/40),y:Math.floor(g.waypoint.y/40)},
+  {x:2,y:2},
+  'the next waypoint must be the first step toward the newly heard noise'
+ );
+});

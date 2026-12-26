@@ -71,7 +71,7 @@ export class Guard extends Scientist {
   }
   investigate(point,lab) {
     if(this.state==='CHASE') return;
-    this.state='SEARCH';this.goal=tile(point,lab);this.searchTime=3;
+    this.state='SEARCH';this.goal=tile(point,lab);this.waypoint=null;this.searchTime=3;
   }
   moveToGoal(dt,lab,speed) {
     // Finish the current tile-center waypoint before planning another step.
