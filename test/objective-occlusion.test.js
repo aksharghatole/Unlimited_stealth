@@ -17,8 +17,6 @@ test('objective interaction range never bypasses opaque geometry across 500 seed
       const reachable = lab.reachable();
 
       for (const target of lab.objectiveTargets()) {
-        let foundForTarget = false;
-
         for (const id of reachable) {
           const [x, y] = id.split(',').map(Number);
           if (lab.isWall(x, y)) continue;
@@ -30,7 +28,6 @@ test('objective interaction range never bypasses opaque geometry across 500 seed
               if (lab.distanceTo(player, target) > 55) continue;
               if (clearSight(lab, player, center(target, lab))) continue;
 
-              foundForTarget = true;
               occludedPositions++;
               assert.equal(
                 lab.canUse(player, target),
@@ -41,10 +38,8 @@ test('objective interaction range never bypasses opaque geometry across 500 seed
           }
         }
 
-        // Some generated objectives have no in-range wall-separated floor
-        // position; the global assertion below ensures the matrix exercises
-        // real occlusion cases rather than passing vacuously.
-        if (foundForTarget) assert.ok(true);
+        // The global assertion below ensures the matrix exercises real
+        // occlusion cases rather than passing vacuously.
       }
     }
   }
