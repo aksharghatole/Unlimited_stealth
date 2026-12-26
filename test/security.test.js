@@ -66,9 +66,9 @@ test('guard abandons a stale waypoint when new noise changes its investigation t
   {x:1,y:1}
  );
 
- g.investigate(center({x:5,y:1}),a);
+ g.investigate(center({x:2,y:3}),a);
  assert.equal(g.state,'SEARCH');
- assert.deepEqual(g.goal,{x:5,y:1});
+ assert.deepEqual(g.goal,{x:2,y:3});
  assert.equal(g.waypoint,null,'a previous route must not delay the new investigation');
 
  g.moveToGoal(0,a,g.speed);
