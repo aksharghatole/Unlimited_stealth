@@ -37,9 +37,6 @@ test('objective interaction range never bypasses opaque geometry across 500 seed
             }
           }
         }
-
-        // The global assertion below ensures the matrix exercises real
-        // occlusion cases rather than passing vacuously.
       }
     }
   }
