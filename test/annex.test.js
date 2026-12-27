@@ -24,3 +24,34 @@ test('annex is sealed until local interaction, then reachable without opening el
  }
  assert.ok(count>200);
 });
+
+test('optional annex evidence is locally readable once without consuming progression resources across seeds', async()=>{
+ let count=0;
+ const {annexEncounter}=await import('../js/annex.js');
+ for(let seed=0;seed<500;seed++)for(let floor=1;floor<=5;floor++){
+  const lab=new Facility(seed,floor),annex=lab.annex;
+  if(!annex)continue;
+  count++;
+  const approach={x:(annex.approach.x+.5)*lab.tileSize,y:(annex.approach.y+.5)*lab.tileSize};
+  const reader={x:(annex.supply.x+.5)*lab.tileSize,y:(annex.supply.y+1.5)*lab.tileSize};
+  const inventory=new Inventory(),charges=inventory.charges;
+  assert.equal(inventory.records.size,0);
+  assert.equal(lab.exitOpen,false);
+  assert.equal(useAnnex(lab,approach)?.ok,true);
+  assert.equal(lab.exitOpen,false);
+  assert.equal(lab.route,null);
+  const note=annexEncounter(lab,reader);
+  assert.ok(note?.ok,'annex note should be readable for seed '+seed+' floor '+floor);
+  assert.equal(note.note.id,'A'+floor);
+  assert.equal(inventory.rememberNote(note.note),true);
+  assert.equal(annexEncounter(lab,reader),null,'note must not be emitted twice');
+  assert.equal(inventory.rememberNote(note.note),false,'inventory must not duplicate recovered notes');
+  assert.equal(inventory.notes.size,1);
+  assert.equal(inventory.records.size,0);
+  assert.equal(inventory.charges,charges);
+  assert.equal(lab.exitOpen,false);
+  assert.equal(lab.route,null);
+  assert.ok(lab.validateObjectives());
+ }
+ assert.ok(count>500);
+});
