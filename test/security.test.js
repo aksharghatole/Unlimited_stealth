@@ -89,12 +89,39 @@ test('guard chase replans its waypoint when the visible player changes tiles',()
   {x:Math.floor(g.waypoint.x/40),y:Math.floor(g.waypoint.y/40)},
   {x:1,y:1}
  );
- 
+
  g.goal={x:2,y:3};
  g.moveToGoal(0,a,g.speed);
  assert.deepEqual(
   {x:Math.floor(g.waypoint.x/40),y:Math.floor(g.waypoint.y/40)},
   {x:2,y:2},
   'the guard must abandon the old pursuit waypoint and take the first step toward the latest visible position'
+ );
+});
+
+test('guard safely recenters before replanning when a visible target changes mid-tile',()=>{
+ const a=arena(),g=new Guard([{x:2,y:1},{x:2,y:2}],1);
+ Object.assign(g,center({x:2,y:1}));
+ g.state='CHASE';
+ g.goal={x:1,y:1};
+ g.moveToGoal(.1,a,g.speed);
+ assert.ok(g.x<center({x:2,y:1}).x,'guard should be partway toward the old target');
+ assert.deepEqual(
+  {x:Math.floor(g.waypoint.x/40),y:Math.floor(g.waypoint.y/40)},
+  {x:1,y:1}
+ );
+
+ g.goal={x:2,y:3};
+ g.moveToGoal(0,a,g.speed);
+ assert.deepEqual(g.waypoint,center({x:2,y:1}),
+  'stale pursuit must be discarded without turning across a tile corner');
+ g.moveToGoal(1,a,g.speed);
+ assert.deepEqual({x:g.x,y:g.y},center({x:2,y:1}),
+  'guard must finish returning to its current tile center before choosing another route step');
+ g.moveToGoal(0,a,g.speed);
+ assert.deepEqual(
+  {x:Math.floor(g.waypoint.x/40),y:Math.floor(g.waypoint.y/40)},
+  {x:2,y:2},
+  'new route must begin toward the latest target after recentering'
  );
 });
