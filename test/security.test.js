@@ -78,3 +78,23 @@ test('guard abandons a stale waypoint when new noise changes its investigation t
   'the next waypoint must be the first step toward the newly heard noise'
  );
 });
+
+test('guard chase replans its waypoint when the visible player changes tiles',()=>{
+ const a=arena(),g=new Guard([{x:2,y:1},{x:2,y:2}],1);
+ Object.assign(g,center({x:2,y:1}));
+ g.state='CHASE';
+ g.goal={x:1,y:1};
+ g.moveToGoal(0,a,g.speed);
+ assert.deepEqual(
+  {x:Math.floor(g.waypoint.x/40),y:Math.floor(g.waypoint.y/40)},
+  {x:1,y:1}
+ );
+ 
+ g.goal={x:2,y:3};
+ g.moveToGoal(0,a,g.speed);
+ assert.deepEqual(
+  {x:Math.floor(g.waypoint.x/40),y:Math.floor(g.waypoint.y/40)},
+  {x:2,y:2},
+  'the guard must abandon the old pursuit waypoint and take the first step toward the latest visible position'
+ );
+});

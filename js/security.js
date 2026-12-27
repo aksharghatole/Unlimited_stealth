@@ -67,21 +67,23 @@ export class Guard extends Scientist {
     this.profile=GUARD_PROFILES[this.role];
     this.isGuard=true;this.speed=(50+floor*5)*this.profile.speed;
     this.hearingCooldown=0;
-    this.suspicion=0;this.memory=0;this.goal=null;this.waypoint=null;this.searchTime=0;
+    this.suspicion=0;this.memory=0;this.goal=null;this.waypoint=null;this.waypointGoal=null;this.searchTime=0;
   }
   investigate(point,lab) {
     if(this.state==='CHASE') return;
     this.state='SEARCH';this.goal=tile(point,lab);this.waypoint=null;this.searchTime=3;
   }
   moveToGoal(dt,lab,speed) {
+    const targetKey=key(this.goal);
+    if(this.waypoint && this.waypointGoal!==targetKey) this.waypoint=null;
     // Finish the current tile-center waypoint before planning another step.
     if(!this.waypoint){
       const here=tile(this,lab), c=center(here,lab);
-      if(Math.hypot(c.x-this.x,c.y-this.y)>.01) this.waypoint=c;
+      if(Math.hypot(c.x-this.x,c.y-this.y)>.01){this.waypoint=c;this.waypointGoal=targetKey;}
       else {
         const route=findRoute(lab,here,this.goal);
         if(route.length<2) return true;
-        this.waypoint=center(route[1],lab);
+        this.waypoint=center(route[1],lab);this.waypointGoal=targetKey;
       }
     }
     const dx=this.waypoint.x-this.x,dy=this.waypoint.y-this.y,dist=Math.hypot(dx,dy);
@@ -90,7 +92,7 @@ export class Guard extends Scientist {
       const travel=Math.min(dist,speed*dt);
       this.x+=dx/dist*travel;this.y+=dy/dist*travel;
     }
-    if(dist<=speed*dt+.001){this.x=this.waypoint.x;this.y=this.waypoint.y;this.waypoint=null;}
+    if(dist<=speed*dt+.001){this.x=this.waypoint.x;this.y=this.waypoint.y;this.waypoint=null;this.waypointGoal=null;}
     return false;
   }
   tick(dt,player,lab) {
