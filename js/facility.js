@@ -197,7 +197,7 @@ export class Facility extends Lab {
     return [
       ...this.relays.filter(r=>!r.active).map(r=>({...r,type:'relay',ref:r})),
       ...(!this.exitOpen?[{...this.card,type:'card',ref:this.card}]:[]),
-      ...(this.bypass&&!this.bypass.active?[{...this.bypass,type:'bypass',ref:this.bypass}]:[])
+      ...(!this.exitOpen&&this.bypass&&!this.bypass.active?[{...this.bypass,type:'bypass',ref:this.bypass}]:[])
     ];
   }
   canUse(player,target,range=55){
