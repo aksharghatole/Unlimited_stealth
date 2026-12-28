@@ -107,3 +107,38 @@ test('required objective prompts include the touchscreen Use control across sect
     if(!lab.exitOpen)assert.match(lab.hint,/E \/ USE/);
   }
 });
+
+test('optional archive and supply pickups are not prerequisites for either exit route across seeds',()=>{
+  const completeWithoutPickups=(lab,route,seed,floor)=>{
+    const optionalBefore=lab.items.map(item=>({...item}));
+    assert.ok(optionalBefore.some(item=>item.type==='archive'));
+    assert.ok(optionalBefore.some(item=>item.type==='cell'));
+    assert.ok(optionalBefore.every(item=>item.collected===false));
+
+    for(const relay of lab.relays){
+      const result=lab.interact(center(relay));
+      assert.equal(result?.ok,true,`relay interaction seed=${seed} floor=${floor}`);
+    }
+    if(route==='bypass'){
+      assert.ok(lab.bypass);
+      const result=lab.interact(center(lab.bypass));
+      assert.equal(result?.ok,true,`bypass interaction seed=${seed} floor=${floor}`);
+    }else{
+      assert.equal(lab.collect(center(lab.card)),true,`card interaction seed=${seed} floor=${floor}`);
+    }
+
+    assert.equal(lab.route,route);
+    assert.equal(lab.exitOpen,true);
+    assert.equal(lab.reachedExit(center(lab.exit)),true);
+    assert.deepEqual(lab.items,optionalBefore,'completion must not collect or mutate optional pickups');
+  };
+
+  for(let seed=0;seed<500;seed++){
+    for(let floor=1;floor<=FLOOR_COUNT;floor++){
+      completeWithoutPickups(new Facility(seed,floor),'card',seed,floor);
+    }
+    for(const floor of [3,5]){
+      completeWithoutPickups(new Facility(seed,floor),'bypass',seed,floor);
+    }
+  }
+});
