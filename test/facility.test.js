@@ -142,3 +142,36 @@ test('optional archive and supply pickups are not prerequisites for either exit 
     }
   }
 });
+
+test('card authorization fails atomically until every required power relay is restored',()=>{
+  for(let seed=0;seed<500;seed++) for(const floor of [2,4,5]){
+    const lab=new Facility(seed,floor);
+    assert.ok(lab.relays.length>0);
+    const before={
+      relays:lab.relays.map(relay=>relay.active),
+      keycardTaken:lab.keycardTaken,
+      route:lab.route,
+      exitOpen:lab.exitOpen,
+      exitTile:lab.map[lab.exit.y][lab.exit.x]
+    };
+
+    const rejected=lab.interact(center(lab.card));
+    assert.equal(rejected?.ok,false,`early card authorization seed=${seed} floor=${floor}`);
+    assert.match(rejected?.message??'',/restore all power relays/i);
+    assert.deepEqual(lab.relays.map(relay=>relay.active),before.relays);
+    assert.equal(lab.keycardTaken,before.keycardTaken);
+    assert.equal(lab.route,before.route);
+    assert.equal(lab.exitOpen,before.exitOpen);
+    assert.equal(lab.map[lab.exit.y][lab.exit.x],before.exitTile);
+
+    for(const relay of lab.relays){
+      assert.equal(lab.interact(center(relay))?.ok,true);
+    }
+    assert.equal(lab.powered,true);
+    assert.equal(lab.interact(center(lab.card))?.ok,true);
+    assert.equal(lab.route,'card');
+    assert.equal(lab.exitOpen,true);
+    assert.equal(lab.keycardTaken,true);
+    assert.ok(lab.reachedExit(center(lab.exit)));
+  }
+});
