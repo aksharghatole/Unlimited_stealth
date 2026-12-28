@@ -175,3 +175,26 @@ test('card authorization fails atomically until every required power relay is re
     assert.ok(lab.reachedExit(center(lab.exit)));
   }
 });
+
+
+test('choosing one exit route permanently closes the competing route across seeded bypass sectors',()=>{
+  for(let seed=0;seed<500;seed++) for(const floor of [3,5]){
+    const cardRun=new Facility(seed,floor);
+    for(const relay of cardRun.relays)assert.equal(cardRun.interact(center(relay))?.ok,true);
+    assert.equal(cardRun.interact(center(cardRun.card))?.ok,true);
+    assert.equal(cardRun.route,'card');
+    assert.equal(cardRun.exitOpen,true);
+    assert.equal(cardRun.interact(center(cardRun.bypass)),null,'card route must close bypass interaction');
+    assert.equal(cardRun.bypass.active,false);
+    assert.equal(cardRun.isWall(cardRun.bypass.gate.x,cardRun.bypass.gate.y),true,'unused bypass gate stays sealed');
+
+    const bypassRun=new Facility(seed,floor);
+    for(const relay of bypassRun.relays)assert.equal(bypassRun.interact(center(relay))?.ok,true);
+    assert.equal(bypassRun.interact(center(bypassRun.bypass))?.ok,true);
+    assert.equal(bypassRun.route,'bypass');
+    assert.equal(bypassRun.exitOpen,true);
+    assert.equal(bypassRun.interact(center(bypassRun.card)),null,'bypass route must close card authorization');
+    assert.equal(bypassRun.keycardTaken,false);
+    assert.equal(bypassRun.route,'bypass');
+  }
+});
