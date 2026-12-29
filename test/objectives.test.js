@@ -168,3 +168,21 @@ test('noisy bypass alerts the nearest reachable guard across 500 seeds',()=>{
   assert.equal(guards.filter(g=>g.state==='SEARCH').length,1,`one guard should respond to one noise event: ${seed}/${floor}`);
  }
 });
+
+
+test('objective discovery hides completed and competing routes across seeded sectors',()=>{
+ for(let seed=0;seed<500;seed++) for(const floor of [3,5]){
+  const cardRun=new Facility(seed,floor);
+  assert.deepEqual(cardRun.objectiveTargets().map(t=>t.type).sort(),['bypass','card',...cardRun.relays.map(()=> 'relay')].sort());
+  for(const relay of cardRun.relays) assert.equal(cardRun.interact(center(relay))?.ok,true);
+  assert.deepEqual(cardRun.objectiveTargets().map(t=>t.type).sort(),['bypass','card'].sort());
+  assert.equal(cardRun.collect(center(cardRun.card)),true);
+  assert.deepEqual(cardRun.objectiveTargets(),[],'card authorization must clear all remaining exit prompts');
+
+  const bypassRun=new Facility(seed,floor);
+  for(const relay of bypassRun.relays) assert.equal(bypassRun.interact(center(relay))?.ok,true);
+  assert.deepEqual(bypassRun.objectiveTargets().map(t=>t.type).sort(),['bypass','card'].sort());
+  assert.equal(bypassRun.interact(center(bypassRun.bypass))?.ok,true);
+  assert.deepEqual(bypassRun.objectiveTargets(),[],'bypass activation must clear all remaining exit prompts');
+ }
+});
