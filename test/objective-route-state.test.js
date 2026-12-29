@@ -5,21 +5,18 @@ import { clearSight } from '../js/security.js';
 
 const center = (lab, p) => ({x:(p.x+.5)*lab.tileSize,y:(p.y+.5)*lab.tileSize});
 
-test('card-first authorization preserves route when maintenance gate opens later', () => {
+test('card-first authorization permanently closes the maintenance bypass', () => {
   for (let seed=0; seed<500; seed++) for (const floor of [3,5]) {
     const lab = new Facility(seed,floor);
     for (const relay of lab.relays) assert.equal(lab.interact(center(lab,relay)).ok,true);
     assert.equal(lab.collect(center(lab,lab.card)),true);
     assert.equal(lab.route,'card');
     assert.equal(lab.isWall(lab.bypass.gate.x,lab.bypass.gate.y),true);
-    const result = lab.interact(center(lab,lab.bypass));
-    assert.equal(result.ok,true);
-    assert.equal(result.noisy,true);
-    assert.equal(lab.route,'card');
-    assert.equal(lab.isWall(lab.bypass.gate.x,lab.bypass.gate.y),false);
+    assert.equal(lab.interact(center(lab,lab.bypass)),null);
+    assert.equal(lab.bypass.active,false);
+    assert.equal(lab.isWall(lab.bypass.gate.x,lab.bypass.gate.y),true);
     assert.equal(lab.reachedExit(center(lab,lab.exit)),true);
     assert.equal(lab.collect(center(lab,lab.card)),false);
-    assert.equal(lab.interact(center(lab,lab.bypass)),null);
     const fresh = new Facility(seed,floor);
     assert.equal(fresh.route,null);
     assert.equal(fresh.exitOpen,false);
@@ -28,7 +25,7 @@ test('card-first authorization preserves route when maintenance gate opens later
   }
 });
 
-test('maintenance gate collision and sight agree before and after authorization', () => {
+test('maintenance gate collision and sight agree before and after bypass authorization', () => {
   for (let seed=0; seed<500; seed++) for (const floor of [3,5]) {
     const lab = new Facility(seed,floor);
     const g=lab.bypass.gate;
