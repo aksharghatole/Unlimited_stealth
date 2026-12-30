@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { Facility, FLOOR_COUNT } from '../js/facility.js';
+import { TileType } from '../js/lab.js';
 
 const center = p => ({ x: (p.x + .5) * 40, y: (p.y + .5) * 40 });
 
@@ -29,7 +30,7 @@ test('objective mutations in one run never leak into another live run', () => {
         assert.equal(untouchedRun.isWall(untouchedRun.bypass.gate.x, untouchedRun.bypass.gate.y), true);
       }
       assert.ok(untouchedRun.items.every(item => item.collected === false));
-      assert.equal(untouchedRun.map[untouchedRun.exit.y][untouchedRun.exit.x], 3,
+      assert.equal(untouchedRun.map[untouchedRun.exit.y][untouchedRun.exit.x], TileType.DOOR_LOCKED,
         `other run's elevator tile must remain locked: ${seed}/${floor}`);
     }
   }
