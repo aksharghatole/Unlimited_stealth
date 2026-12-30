@@ -1,14 +1,15 @@
 // Summarize only information the player has already encountered.
 export function debriefDetails({floor, route, evidence, success, cause}) {
+  const escaped = success === true;
   const sectorNumber = Number.isInteger(floor) && floor > 0 ? floor : 0;
   const recordCount = Number.isFinite(evidence) ? Math.max(0, Math.min(5, Math.floor(evidence))) : 0;
   const source = cause === 'guard' ? 'guard' : cause === 'camera' ? 'camera' : cause === 'scientist' ? 'scientist' : 'security';
   return {
-    outcome: success ? 'Escaped' : 'Detected by '+source,
+    outcome: escaped ? 'Escaped' : 'Detected by '+source,
     sector: sectorNumber ? 'Sector '+sectorNumber : 'Prologue',
     route: route === 'card' ? 'Access card' : route === 'bypass' ? 'Maintenance bypass' : 'Not completed',
     evidence: recordCount+'/5 records',
-    detection: success ? null : source
+    detection: escaped ? null : source
   };
 }
 
