@@ -56,3 +56,15 @@ test('a successful run omits detection and the next failed run uses only its own
   assert.doesNotMatch(debrief({floor:5,route:'bypass',evidence:4,success:true,cause:'camera'}),/DETECTION/);
   assert.match(debrief({floor:2,route:'card',evidence:1,success:false,cause:'guard'}),/DETECTION · guard/);
 });
+
+test('only explicit boolean success can produce an escaped debrief',()=>{
+  for(const success of ['true',1,{},new Boolean(true)]){
+    const result=debriefDetails({floor:5,route:'bypass',evidence:4,success,cause:'camera'});
+    assert.equal(result.outcome,'Detected by camera');
+    assert.equal(result.detection,'camera');
+    assert.match(debrief({floor:5,route:'bypass',evidence:4,success,cause:'camera'}),/^Detected by camera/);
+  }
+  const escaped=debriefDetails({floor:5,route:'bypass',evidence:4,success:true,cause:'camera'});
+  assert.equal(escaped.outcome,'Escaped');
+  assert.equal(escaped.detection,null);
+});
