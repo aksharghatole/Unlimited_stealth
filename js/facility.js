@@ -248,7 +248,7 @@ export class Facility extends Lab {
     const closed=this.reachable();
     const has=(set,p)=>set.has(key(p));
     const required=[...this.relays,this.card,...(this.bypass?[this.bypass]:[])];
-    if(!this.relays.every(r=>has(closed,r))||!has(closed,this.card)||!this.items.every(i=>has(closed,i)))return false;
+    if(!this.relays.every(r=>has(closed,r))||!has(closed,this.card)||!this.items.every(i=>has(closed,i)&&this.canReachInteraction(i,closed)))return false;
     if(!required.every(target=>this.canReachInteraction(target,closed)))return false;
     if(has(closed,this.exit))return false;
     const authorized=this.reachable(this.spawn,{exit:true});
