@@ -35,6 +35,9 @@ test('required objectives can be used from reachable floor positions across 500 
     for(let floor=1;floor<=FLOOR_COUNT;floor++){
       const cardRun=new Facility(seed,floor);
       restorePowerFromReachablePositions(cardRun,seed,floor);
+      for(const item of cardRun.items){
+        assert.ok(cardRun.canReachInteraction(item,cardRun.reachable()), `optional item has no usable approach seed=${seed} floor=${floor}`);
+      }
       let reachable=cardRun.reachable();
       const cardPosition=approachPosition(cardRun,cardRun.card,reachable);
       assert.ok(cardPosition,`card has no reachable approach seed=${seed} floor=${floor}`);
