@@ -1,11 +1,11 @@
 // Data-driven sector progression; all required interactions are free.
-export const SECTORS = [
+export const SECTORS = Object.freeze([
  {name:'Admissions',relays:0,bypass:false,brief:'Recover an access card from the abandoned admissions wing.'},
  {name:'Power distribution',relays:1,bypass:false,brief:'The elevator has no power. Restore its feed before authorizing access.'},
  {name:'Containment',relays:0,bypass:true,brief:'Use the access card or force the maintenance gate. The bypass makes noise.'},
  {name:'Research grid',relays:2,bypass:false,brief:'Two independent power feeds protect the research elevator.'},
  {name:'Surface control',relays:1,bypass:true,brief:'Restore power, then choose an access card or a noisy maintenance bypass.'}
-];
+].map(Object.freeze));
 export function sectorSpec(floor){return SECTORS[floor-1];}
 export function objectiveHint(lab){
  if(lab.exitOpen)return 'Reach the green elevator';
