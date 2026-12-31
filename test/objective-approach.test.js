@@ -10,7 +10,11 @@ function approachPosition(lab,target,reachable){
     const [x,y]=id.split(',').map(Number);
     if(lab.isWall(x,y))continue;
     const player=center({x,y});
-    if(lab.canUse(player,target))return player;
+    if(!lab.canUse(player,target))continue;
+    const selected=lab.objectiveTargets()
+      .filter(candidate=>lab.canUse(player,candidate))
+      .sort((a,b)=>lab.distanceTo(player,a)-lab.distanceTo(player,b))[0];
+    if(selected?.ref===target)return player;
   }
   return null;
 }
@@ -51,5 +55,21 @@ test('required objectives can be used from reachable floor positions across 500 
         assert.ok(bypassRun.reachable().has(key(bypassRun.exit)));
       }
     }
+  }
+});
+
+
+test('opaque objective tiles cannot be activated through blocked line of sight',()=>{
+  for(let seed=0;seed<100;seed++){
+    const lab=new Facility(seed,2);
+    const relay=lab.relays[0];
+    const reachable=lab.reachable();
+    const player=approachPosition(lab,relay,reachable);
+    assert.ok(player, 'relay should have a reachable approach before obstruction');
+    lab.map[relay.y][relay.x]=1;
+    assert.equal(lab.canUse(player,relay),false, 'opaque objective tile blocks its own interaction');
+    const result=lab.interact(player);
+    assert.equal(relay.active,false, 'blocked relay must not be activated');
+    assert.ok(!result?.ok || !relay.active);
   }
 });
