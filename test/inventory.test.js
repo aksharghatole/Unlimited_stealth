@@ -67,3 +67,24 @@ test('500 seeded sectors keep optional archive and supply pickups outside progre
   assert.equal(inventory.records.size,1);
  }
 });
+
+test('500 seeded sectors expose every optional pickup through the real nearby-item interaction path',()=>{
+ for(let seed=0;seed<500;seed++)for(let floor=1;floor<=5;floor++){
+  const lab=new Facility(seed,floor),inventory=new Inventory(),reachable=lab.reachable();
+  for(const item of lab.items){
+   let approach=null;
+   for(const id of reachable){
+    const [x,y]=id.split(',').map(Number);
+    if(lab.isWall(x,y))continue;
+    const player=center({x,y});
+    if(nearbyItem([item],player,lab,52,inventory)===item){approach=player;break;}
+   }
+   assert.ok(approach,`pickup has no usable reachable approach seed=${seed} floor=${floor} type=${item.type}`);
+   assert.equal(nearbyItem([item],approach,lab,52,inventory),item);
+   const collected=item.type==='archive'?inventory.read(item):inventory.collectCell(item);
+   assert.equal(collected,true,`pickup should collect from reachable approach seed=${seed} floor=${floor} type=${item.type}`);
+   assert.equal(item.collected,true);
+   assert.equal(nearbyItem([item],approach,lab,52,inventory),null,'collected pickup must stop being interactable');
+  }
+ }
+});
