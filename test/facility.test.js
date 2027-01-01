@@ -198,3 +198,49 @@ test('choosing one exit route permanently closes the competing route across seed
     assert.equal(bypassRun.route,'bypass');
   }
 });
+
+
+test('500 seeded sectors complete every required objective from an unambiguous reachable approach',()=>{
+  const approachFor=(lab,target)=>{
+    for(const id of lab.reachable()){
+      const [x,y]=id.split(',').map(Number);
+      if(lab.isWall(x,y))continue;
+      const player=center({x,y});
+      const selected=lab.objectiveTargets()
+        .filter(candidate=>lab.canUse(player,candidate))
+        .sort((a,b)=>lab.distanceTo(player,a)-lab.distanceTo(player,b))[0];
+      if(selected?.ref===target)return player;
+    }
+    return null;
+  };
+  const restoreRelays=lab=>{
+    for(const relay of lab.relays){
+      const approach=approachFor(lab,relay);
+      assert.ok(approach,'each remaining relay needs a reachable, unambiguous approach');
+      assert.equal(lab.interact(approach)?.ok,true);
+      assert.equal(relay.active,true);
+    }
+  };
+
+  for(let seed=0;seed<500;seed++)for(let floor=1;floor<=FLOOR_COUNT;floor++){
+    const quiet=new Facility(seed,floor);
+    restoreRelays(quiet);
+    const cardApproach=approachFor(quiet,quiet.card);
+    assert.ok(cardApproach,`card approach seed=${seed} floor=${floor}`);
+    assert.equal(quiet.interact(cardApproach)?.ok,true);
+    assert.equal(quiet.route,'card');
+    assert.ok(quiet.reachedExit(center(quiet.exit)));
+
+    if(quiet.bypass){
+      const noisy=new Facility(seed,floor);
+      restoreRelays(noisy);
+      const bypassApproach=approachFor(noisy,noisy.bypass);
+      assert.ok(bypassApproach,`bypass approach seed=${seed} floor=${floor}`);
+      const result=noisy.interact(bypassApproach);
+      assert.equal(result?.ok,true);
+      assert.equal(result?.noisy,true);
+      assert.equal(noisy.route,'bypass');
+      assert.ok(noisy.reachedExit(center(noisy.exit)));
+    }
+  }
+});
