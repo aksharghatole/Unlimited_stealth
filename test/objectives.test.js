@@ -5,6 +5,9 @@ import { clearSight,findRoute,sees,lureNearest } from '../js/security.js';
 import { Inventory } from '../js/inventory.js';
 import { Player } from '../js/player.js';
 import { Guard } from '../js/security.js';
+import { useConsole } from '../js/console.js';
+import { useSecret } from '../js/secrets.js';
+import { useAnnex } from '../js/annex.js';
 const center=p=>({x:(p.x+.5)*40,y:(p.y+.5)*40});
 const key=p=>p.x+','+p.y;
 test('500 seeded sectors validate and complete using the quiet route without resources',()=>{
