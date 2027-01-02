@@ -149,11 +149,12 @@ export function render(ctx,state){
     if(target.type==='card')continue;
     const x=(target.x+.5)*ts,y=(target.y+.5)*ts;
     if(Math.hypot(x-player.x,y-player.y)>230)continue;
-    const sx=x-camX,sy=y-camY,relay=target.type==='relay',col=relay?'#b9d5ff':'#e4ae77';
-    glow(ctx,sx,sy,28,relay?'rgba(110,160,255,.20)':'rgba(255,158,70,.20)');
+    const sx=x-camX,sy=y-camY,relay=target.type==='relay',terminal=target.type==='terminal';
+    const col=relay?'#b9d5ff':terminal?'#8fe2d2':'#e4ae77';
+    glow(ctx,sx,sy,28,relay?'rgba(110,160,255,.20)':terminal?'rgba(90,220,195,.22)':'rgba(255,158,70,.20)');
     rect(ctx,sx-11,sy-9,22,18,'#15242b');rect(ctx,sx-8,sy-6,16,12,'#35464c');
     rect(ctx,sx-6,sy-4,12,4,col);rect(ctx,sx-6,sy+2,4,3,col);
-    label(ctx,relay?'POWER RELAY [E]':'BYPASS [E]',sx,sy-16,col);
+    label(ctx,relay?'POWER RELAY [E]':terminal?'SECURITY TERMINAL [E]':'BYPASS [E]',sx,sy-16,col);
   }
   if(lab.bypass){
     const g=lab.bypass.gate,x=(g.x+.5)*ts,y=(g.y+.5)*ts;
