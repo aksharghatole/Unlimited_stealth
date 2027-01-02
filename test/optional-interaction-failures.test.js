@@ -10,9 +10,9 @@ const center = (lab, tile) => ({
   y: (tile.y + .5) * lab.tileSize
 });
 
-function facilityWithOptionalInteractions() {
+function facilityWithOptionalInteractions(floor = 5) {
   for (let seed = 0; seed < 1000; seed++) {
-    const lab = new Facility(seed, 5);
+    const lab = new Facility(seed, floor);
     if (lab.console && lab.secret && lab.annex) return lab;
   }
   assert.fail('expected a seeded sector with all optional interactions');
@@ -38,7 +38,8 @@ test('out-of-range optional interactions fail without changing sector state', ()
 });
 
 test('a console with no connected security devices retains its one-use override', () => {
-  const lab = facilityWithOptionalInteractions();
+  // Sector three has a console but no cameras or tripwires.
+  const lab = facilityWithOptionalInteractions(3);
   const player = center(lab, lab.console);
 
   const unavailable = useConsole(lab, player, []);
