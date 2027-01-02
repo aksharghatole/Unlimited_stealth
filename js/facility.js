@@ -98,6 +98,15 @@ export class Facility extends Lab {
       const r=relayRooms.splice(Math.floor(rng()*relayRooms.length),1)[0];
       this.relays.push({x:r.x+3,y:r.y+3,active:false});
     }
+    this.terminal=null;
+    if(this.spec.terminal){
+      const occupied=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,...this.hideouts,...this.cameras].map(key));
+      const spots=rooms.filter(room=>room.id!==start&&room.id!==cardRoom.id&&room.id!==exitRoom.id)
+        .map(room=>room.center)
+        .filter(point=>!occupied.has(key(point))&&this.map[point.y][point.x]===TileType.FLOOR);
+      if(!spots.length)throw new Error('No reachable security terminal position: '+this.seed+'/'+floor);
+      this.terminal={...pick(rng,spots),active:false};
+    }
     this.bypass=null;
     if(this.spec.bypass){
       // Choose an unconnected adjacent pair: opening a real wall tile creates a new shortcut.
@@ -116,7 +125,7 @@ export class Facility extends Lab {
     this.cover=[];
     if(floor>=2){
       const reserved=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,
-        ...this.hideouts,...this.cameras,...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
+        ...this.hideouts,...this.cameras,...(this.terminal?[this.terminal]:[]),...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
       for(const r of rooms){
         if(r.id===start)continue;
         const spots=[{x:r.x+1,y:r.y+2},{x:r.x+2,y:r.y+1},{x:r.x+2,y:r.y+3}];
@@ -131,7 +140,7 @@ export class Facility extends Lab {
     // Optional security console, in a reachable unoccupied interior tile.
     this.console=null;
     if(floor>=2){
-      const occupied=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,...this.hideouts,...this.cameras,...this.cover,...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
+      const occupied=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,...this.hideouts,...this.cameras,...this.cover,...(this.terminal?[this.terminal]:[]),...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
       const spots=rooms.filter(r=>r.id!==start).map(r=>r.center).filter(p=>!occupied.has(key(p))&&this.map[p.y][p.x]===TileType.FLOOR);
       const spot=pick(rng,spots);
       if(spot)this.console={...spot,used:false};
@@ -169,7 +178,7 @@ export class Facility extends Lab {
     // Noise-sensitive debris is traversable and never occupies an objective.
     this.debris=[];
     if(floor>=3){
-      const reserved=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,...this.hideouts,...this.cameras,...this.cover,...(this.console?[this.console]:[]),...(this.secret?[this.secret.approach]:[]),...(this.annex?[this.annex.approach]:[]),...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
+      const reserved=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,...this.hideouts,...this.cameras,...this.cover,...(this.terminal?[this.terminal]:[]),...(this.console?[this.console]:[]),...(this.secret?[this.secret.approach]:[]),...(this.annex?[this.annex.approach]:[]),...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
       const spots=rooms.filter(r=>r.id!==start).map(r=>r.center).filter(p=>!reserved.has(key(p))&&this.map[p.y][p.x]===TileType.FLOOR);
       for(let i=0;i<floor-2&&spots.length;i++){
         const p=pick(rng,spots);spots.splice(spots.indexOf(p),1);this.debris.push({...p});
@@ -177,7 +186,7 @@ export class Facility extends Lab {
     }
     this.tripwires=[];
     if(floor>=4){
-      const reserved=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,...this.hideouts,...this.cameras,...this.cover,...this.debris,...(this.console?[this.console]:[]),...(this.secret?[this.secret.approach]:[]),...(this.annex?[this.annex.approach]:[]),...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
+      const reserved=new Set([this.spawn,this.card,this.exit,...this.relays,...this.items,...this.hideouts,...this.cameras,...this.cover,...this.debris,...(this.terminal?[this.terminal]:[]),...(this.console?[this.console]:[]),...(this.secret?[this.secret.approach]:[]),...(this.annex?[this.annex.approach]:[]),...(this.bypass?[this.bypass,this.bypass.gate]:[])].map(key));
       const spots=rooms.filter(r=>r.id!==start).flatMap(r=>[{x:r.x+1,y:r.y+2},{x:r.x+3,y:r.y+2}]).filter(p=>!reserved.has(key(p))&&this.map[p.y][p.x]===TileType.FLOOR);
       for(let i=0;i<floor-3&&spots.length;i++){
         const p=pick(rng,spots);spots.splice(spots.indexOf(p),1);this.tripwires.push({...p});
@@ -196,6 +205,7 @@ export class Facility extends Lab {
   objectiveTargets(){
     return [
       ...this.relays.filter(r=>!r.active).map(r=>({...r,type:'relay',ref:r})),
+      ...(!this.exitOpen&&this.terminal&&!this.terminal.active?[{...this.terminal,type:'terminal',ref:this.terminal}]:[]),
       ...(!this.exitOpen?[{...this.card,type:'card',ref:this.card}]:[]),
       ...(!this.exitOpen&&this.bypass&&!this.bypass.active?[{...this.bypass,type:'bypass',ref:this.bypass}]:[])
     ];
@@ -225,6 +235,12 @@ export class Facility extends Lab {
       this.collect(player);
       return {ok:true,message:'ACCESS GRANTED — elevator unlocked.'};
     }
+    if(target.type==='terminal'){
+      target.ref.active=true;
+      this.route='terminal';
+      this.openExit();
+      return {ok:true,message:'SECURITY OVERRIDE ACCEPTED — elevator unlocked. No alarm raised.'};
+    }
     target.ref.active=true;
     const g=target.ref.gate;
     this.map[g.y][g.x]=TileType.DOOR_OPEN;
@@ -247,8 +263,9 @@ export class Facility extends Lab {
   validateObjectives(){
     const closed=this.reachable();
     const has=(set,p)=>set.has(key(p));
-    const required=[...this.relays,this.card,...(this.bypass?[this.bypass]:[])];
-    if(!this.relays.every(r=>has(closed,r))||!has(closed,this.card)||!this.items.every(i=>has(closed,i)&&this.canReachInteraction(i,closed)))return false;
+    const required=[...this.relays,this.card,...(this.terminal?[this.terminal]:[]),...(this.bypass?[this.bypass]:[])];
+    if(!this.relays.every(r=>has(closed,r))||!has(closed,this.card)||
+      (this.terminal&&!has(closed,this.terminal))||!this.items.every(i=>has(closed,i)&&this.canReachInteraction(i,closed)))return false;
     if(!required.every(target=>this.canReachInteraction(target,closed)))return false;
     if(has(closed,this.exit))return false;
     const authorized=this.reachable(this.spawn,{exit:true});
