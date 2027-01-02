@@ -5,6 +5,9 @@ import { clearSight,findRoute,sees,lureNearest } from '../js/security.js';
 import { Inventory } from '../js/inventory.js';
 import { Player } from '../js/player.js';
 import { Guard } from '../js/security.js';
+import { useConsole } from '../js/console.js';
+import { useSecret } from '../js/secrets.js';
+import { useAnnex } from '../js/annex.js';
 const center=p=>({x:(p.x+.5)*40,y:(p.y+.5)*40});
 const key=p=>p.x+','+p.y;
 test('500 seeded sectors validate and complete using the quiet route without resources',()=>{
@@ -185,4 +188,56 @@ test('objective discovery hides completed and competing routes across seeded sec
   assert.equal(bypassRun.interact(center(bypassRun.bypass))?.ok,true);
   assert.deepEqual(bypassRun.objectiveTargets(),[],'bypass activation must clear all remaining exit prompts');
  }
+});
+
+
+test('a new run resets every stateful objective, optional interaction and pickup',()=>{
+ let seed=0,completed;
+ for(;seed<1000;seed++){
+  completed=new Facility(seed,5);
+  if(completed.console&&completed.secret&&completed.annex)break;
+ }
+ assert.ok(seed<1000,'seed should include all optional stateful interactions');
+ const inventory=new Inventory();
+ for(const relay of completed.relays)assert.equal(completed.interact(center(relay))?.ok,true);
+ assert.equal(completed.interact(center(completed.bypass))?.ok,true);
+ assert.equal(completed.route,'bypass');
+ assert.equal(completed.exitOpen,true);
+
+ const camera={disabledFor:0,disable(seconds){this.disabledFor=Math.max(this.disabledFor,seconds);}};
+ assert.equal(useConsole(completed,center(completed.console),[camera])?.ok,true);
+ assert.equal(completed.console.used,true);
+ assert.ok(camera.disabledFor>0);
+
+ assert.equal(useSecret(completed,center(completed.secret.approach))?.ok,true);
+ assert.equal(useSecret(completed,center(completed.secret.approach))?.ok,true);
+ assert.equal(completed.secret.opened,true);
+ assert.equal(completed.secret.read,true);
+
+ assert.equal(useAnnex(completed,center(completed.annex.approach))?.ok,true);
+ assert.equal(completed.annex.opened,true);
+ assert.equal(completed.annex.supply.collected,false);
+ const archive=completed.items.find(item=>item.type==='archive');
+ const cell=completed.items.find(item=>item.type==='cell');
+ assert.equal(inventory.read(archive),true);
+ assert.equal(inventory.collectCell(cell),true);
+ assert.equal(archive.collected,true);
+ assert.equal(cell.collected,true);
+
+ const restarted=new Facility(seed,5);
+ const freshInventory=new Inventory();
+ assert.equal(restarted.exitOpen,false);
+ assert.equal(restarted.keycardTaken,false);
+ assert.equal(restarted.route,null);
+ assert.ok(restarted.relays.every(relay=>!relay.active));
+ assert.equal(restarted.bypass.active,false);
+ assert.equal(restarted.console.used,false);
+ assert.equal(restarted.secret.opened,false);
+ assert.equal(restarted.secret.read,false);
+ assert.equal(restarted.annex.opened,false);
+ assert.equal(restarted.annex.supply.collected,false);
+ assert.ok(restarted.items.every(item=>!item.collected));
+ assert.equal(freshInventory.charges,1);
+ assert.equal(freshInventory.records.size,0);
+ assert.equal(freshInventory.notes.size,0);
 });
